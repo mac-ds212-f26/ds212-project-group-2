@@ -30,6 +30,29 @@ CMO_AnnualPrice_Real <- read_csv("../data/raw/CMO-AnnualPriceReal.csv")
 
 ## Data Cleaning
 ```{r}
-CMO_AnnualPrice <- CMO_AnnualPrice[-c(67:77), ] # dropping the empty rows
+CMO_AnnualPrice <- CMO_AnnualPrice %>%
+  slice(1:66) %>% 
+  mutate(
+    index_mean = rowMeans(
+      across(c(Gold, Silver, Copper, Tin, Lead, Zinc, Nickel, Platinum)), 
+      na.rm = TRUE
+    )
+  )
+
+```
+
+
+```{r}
+ggplot(CMO_AnnualPrice, aes( y = index_mean, x = Year)) +
+  geom_line()
+```
+
+
+```{r}
+library(DataExplorer)
+```
+```{r}
+create_report(CMO_AnnualPrice, y = "Crude oil, average")
+  
 ```
 
