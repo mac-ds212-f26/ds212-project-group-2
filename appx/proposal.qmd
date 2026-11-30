@@ -12,8 +12,12 @@ library(janitor)
 library(vars)
 library(tseries)
 library(conflicted)
+library(this.path)
 
 conflicts_prefer(dplyr::select)
+
+# this will make sure the dataset loads properly
+setwd(this.path::this.dir())
 ```
 
 ## Reasoning
@@ -78,7 +82,6 @@ model_data <- cmo_clean %>%
 ts_data <- ts(model_data[, c("crude_oil_average", "urea", "rice_thai_5_percent")], 
               start = min(model_data$year), 
               frequency = 1)
-
 ```
 
 ## Analysis

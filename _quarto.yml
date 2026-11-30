@@ -21,7 +21,7 @@ number-depth: 2
 
 
 book:
-  title: "Project Title"
+  title: "Food Review Groups"
   author: ["Ikareach Kimhor (Matin)", "Ari Cohen", "Joseph Saputra"]
   date: today  # use today to update date published based on last time project was edited
   date-format: full
