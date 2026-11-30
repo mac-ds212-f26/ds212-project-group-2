@@ -1,19 +1,13 @@
 ---
 title: "Ikareach Kimhor (Matin)"
 ---
-
 # Library Used
 ```{r}
-library(tidyverse)
 library(janitor)
-library(vars)
-library(tseries)
-library(conflicted)
-
-conflicts_prefer(dplyr::select)
-
-# this will make sure the dataset loads properly
-setwd(this.path::this.dir())
+library(dplyr)
+library(visdat)
+library(SmartEDA)
+library(DataExplorer)
 ```
 
 # Data
@@ -21,12 +15,11 @@ setwd(this.path::this.dir())
 ```{r}
 CMO_AnnualPrice <- read_csv("../data/raw/CMO-AnnualPrice.csv")
 CMO_AnnualPrice_Real <- read_csv("../data/raw/CMO-AnnualPriceReal.csv")
-
 ```
 
 ## Data Cleaning
 ```{r}
-CMO_AnnualPrice <- CMO_AnnualPrice[-c(67:77), ] # dropping the empty rows
+CMO_AnnualPrice <- CMO_AnnualPrice[-c(67:77), ]
 
 cmo_clean <- CMO_AnnualPrice_Real %>%
   select(-starts_with("...")) %>%
@@ -35,71 +28,17 @@ cmo_clean <- CMO_AnnualPrice_Real %>%
   clean_names()
 ```
 
-## Time Series Data
+# Missing Data
 ```{r}
-model_data <- cmo_clean %>%
-  select(year, crude_oil_average, urea, rice_thai_5_percent) %>%
-  drop_na()
-
-ts_data <- ts(model_data[, c("crude_oil_average", "urea", "rice_thai_5_percent")], 
-              start = min(model_data$year), 
-              frequency = 1)
-
+vis_dat(cmo_clean)
 ```
 
-# Analysis
-## VAR Model
+# Automated Visual Report
 ```{r}
-var_model <- vars::VAR(ts_data, p = 2, type = "both")
-summary(var_model)
+create_report(cmo_clean)
 ```
 
-## 10-Year Forecast
+#Visdat
 ```{r}
-forecast_10yr <- predict(var_model, n.ahead = 10, ci = 0.95)
-
-plot(forecast_10yr, 
-     names = "rice_thai_5_percent", 
-     main = "10-Year Forecast: Benchmark SEA Rice Prices",
-     xlab = "Year", 
-     ylab = "Real Price ($/mt)")
+ExpReport(cmo_clean, op_file = "cmo_eda_report.html")
 ```
-
-## Impulse Response Function (IRF)
-```{r}
-irf_model <- irf(var_model, 
-                 impulse = "urea", 
-                 response = "rice_thai_5_percent", 
-                 n.ahead = 10, 
-                 boot = TRUE)
-
-irf_df <- data.frame(
-  year_after_shock = 0:10,
-  estimate = as.numeric(irf_model$irf$urea),
-  lower_ci = as.numeric(irf_model$Lower$urea),
-  upper_ci = as.numeric(irf_model$Upper$urea)
-)
-
-ggplot(irf_df, aes(x = year_after_shock, y = estimate)) +
-  geom_hline(yintercept = 0, color = "black", size = 0.8, linetype = "dashed") +
-  geom_ribbon(aes(ymin = lower_ci, ymax = upper_ci), fill = "#D95F02", alpha = 0.2) +
-  geom_line(color = "#D95F02", size = 1.2) +
-  geom_point(color = "#D95F02", size = 3) +
-  theme_minimal(base_size = 14) +
-  theme(
-    plot.title = element_text(face = "bold", size = 16, margin = margin(b = 10)),
-    plot.subtitle = element_text(color = "gray40", margin = margin(b = 20)),
-    panel.grid.minor = element_blank(),
-    panel.grid.major.x = element_blank()
-  ) +
-  labs(
-    title = "Macroeconomic Shock: Impact of Fertilizer Costs on Mekong Rice",
-    subtitle = "Impulse Response Function (VAR Model): Response to a systemic Urea price spike",
-    x = "Years Following the Initial Shock",
-    y = "Change in Rice Price ($/mt)",
-    caption = "Proxy applied for Cambodian Rice Markets | 95% Bootstrap CI"
-  ) +
-  scale_x_continuous(breaks = seq(0, 10, 2))
-```
-
-> This is rather several interations of visualization (6 trials) until I came up with this plot. The rationale behind this plot is because I am personally from Cambodia where the main commodity or export is jasmine rice (called thai rice in this dataset). I want to explore some price predictions for the price of rice after some kind of initial shock, whilst the graphs shows a logical price prediction, it is rather a unrepresentative of the real world price estimations as after every crash the price should equalize to a baseline, but with so little dataset to pull in the nuance of the price fluctutations, there's only so much underlying data we can pull to predict some kind of impending price drop. Therefore this is a great a model to use VAR, but it doesn't say anything that is generalizable to real world commodities.
