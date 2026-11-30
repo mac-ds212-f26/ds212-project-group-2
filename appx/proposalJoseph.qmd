@@ -1,12 +1,10 @@
 ---
 title: "Food Report"
 author:
-  - Ikareach Kimhor (Matin)
-  - Ari Cohen
   - Joseph Saputra
 format: html
 date: "2026-10-23"
-description: "Our research question: ???"
+description: "How did global cocoa, Arabica, and Robusta coffee prices respond to supply shocks between 2000 and 2025, and do price spikes in one tropical crop predict price movements in the others?"
 ---
 # Library Used
 
@@ -18,6 +16,7 @@ library(tseries)
 library(conflicted)
 
 conflicts_prefer(dplyr::select)
+conflicts_prefer(dplyr::filter)
 setwd(getwd())
 ```
 
