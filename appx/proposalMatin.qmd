@@ -19,6 +19,8 @@ library(conflicted)
 
 conflicts_prefer(dplyr::select)
 
+# this will make sure the dataset loads properly
+setwd(this.path::this.dir())
 ```
 
 # Data
@@ -39,6 +41,27 @@ cmo_clean <- CMO_AnnualPrice_Real %>%
   mutate(across(-Year, as.numeric)) %>%
   clean_names()
 ```
+
+## Initial Vizualization
+```{r}
+hist(cmo_clean$rice_thai_25_percent)
+```
+
+> This plot shows a quick overview of where the price ussually within trade temperally. There's a bimodal distribution where the price per metric tons of Thai 25% broken white rice is clustered around ($150–$300/mt) with a dip at ($300–$350/mt) and a second price cluster ($350–$550/mt). Plotting a line graph overtime would be the better visualization to see if price are increasing overtime or decreasing.
+
+```{r}
+ggplot(cmo_clean, aes(x = year, y = rice_thai_25_percent)) +
+  geom_line(color = "hotpink", linewidth = 1) +
+  geom_point(color = "yellow", size = 1.5) +
+  geom_hline(yintercept = 325, linetype = "dashed", color = "red") +
+  labs(
+    title = "Historical Price of Thai 25% Broken Rice",
+    x = "Year",
+    y = "Nominal Price ($/mt)") +
+  theme_minimal()
+```
+
+> It goes to show that the price of rice is increasing as the years goes by. Which could indicate some kind of inflation going into effect. It would be nice to explore this effect.
 
 ## Time Series Data
 ```{r}
@@ -106,3 +129,5 @@ ggplot(irf_df, aes(x = year_after_shock, y = estimate)) +
   ) +
   scale_x_continuous(breaks = seq(0, 10, 2))
 ```
+
+> This plot took six visualization iterations to get right. Motivated by Cambodia's major export—jasmine rice (listed as Thai rice in this dataset); it explores rice price responses after an initial shock. Although the projected path looks logical, real-world prices typically revert to a baseline after a drop, and limited data restricts capturing full price dynamics or predicting sharp declines. VAR works well here as a modeling exercise, but the findings do not generalize broadly to real-world commodities.
