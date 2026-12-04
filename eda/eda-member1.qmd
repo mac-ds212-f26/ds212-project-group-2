@@ -1,5 +1,44 @@
 ---
-title: "Member 1 First Name & Last Name Initial"
+title: "Ikareach Kimhor (Matin)"
 ---
+# Library Used
+```{r}
+library(janitor)
+library(dplyr)
+library(visdat)
+library(SmartEDA)
+library(DataExplorer)
+```
 
-Your exploratory data analysis of the team datasets go here.
+# Data
+## Import
+```{r}
+CMO_AnnualPrice <- read_csv("../data/raw/CMO-AnnualPrice.csv")
+CMO_AnnualPrice_Real <- read_csv("../data/raw/CMO-AnnualPriceReal.csv")
+```
+
+## Data Cleaning
+```{r}
+CMO_AnnualPrice <- CMO_AnnualPrice[-c(67:77), ]
+
+cmo_clean <- CMO_AnnualPrice_Real %>%
+  select(-starts_with("...")) %>%
+  mutate(across(where(is.character), ~na_if(., "…"))) %>%
+  mutate(across(-Year, as.numeric)) %>%
+  clean_names()
+```
+
+# Missing Data
+```{r}
+vis_dat(cmo_clean)
+```
+
+# Automated Visual Report
+```{r}
+create_report(cmo_clean)
+```
+
+#Visdat
+```{r}
+ExpReport(cmo_clean, op_file = "cmo_eda_report.html")
+```

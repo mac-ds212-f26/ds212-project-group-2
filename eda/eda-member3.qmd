@@ -1,5 +1,287 @@
 ---
-title: "Member 3 First Name & Last Name Initial"
+title: "Exploring Cocoa and Coffee Prices"
+subtitle: "Individual EDA — COMP/STAT 212"
+author: "Joseph Saputra"
+date: "2026-12-03"
+format:
+  html:
+    toc: true
+    code-fold: false
+execute:
+  message: false
 ---
 
-Your exploratory data analysis of the team datasets go here.
+# Purpose
+
+Coffee and chocolate are everyday purchases, but the prices of their raw ingredients can change sharply. In this EDA, I explore annual inflation-adjusted prices for cocoa, Arabica coffee, and Robusta coffee from 2000 to 2025. I use `dataReporter` to check data quality and explore distributions, then use time plots to examine changes over time.
+
+My questions are:
+
+1. How did the three commodity prices change from 2000 to 2025?
+2. Which commodities had the largest annual percentage increases, and when?
+3. Did their annual price changes tend to move together?
+
+# Data and packages
+
+The data come from the World Bank's [Commodity Price Data (Pink Sheet)](https://www.worldbank.org/en/research/commodity-markets). Each row represents a year, and the columns contain prices for different commodities. The original price series cover 1960–2025. I focus on three commodities during 2000–2025, giving 26 annual observations for each commodity.
+
+For these three series, prices are measured in **2010 U.S. dollars per kilogram**. They are international commodity benchmarks, so they do not directly describe prices paid at grocery stores.
+
+**File naming note:** Our project proposal documents that the two exported CSV filenames are reversed. `CMO-AnnualPrice.csv` matches the workbook's **Annual Prices (Real)** sheet, while `CMO-AnnualPriceReal.csv` matches **Annual Prices (Nominal)**. I therefore use `CMO-AnnualPrice.csv` for this inflation-adjusted analysis.
+
+```{r}
+library(tidyverse)
+
+library(dataReporter)
+
+commodity_colors <- c(
+  "Cocoa" = "#9A3D21",
+  "Arabica coffee" = "#21618C",
+  "Robusta coffee" = "#16705B"
+)
+
+theme_set(theme_minimal(base_size = 12))
+```
+
+# Import and cleaning
+
+I identify empty cells and ellipses as missing values during import. I standardize the column names, keep the year and three relevant prices, and remove rows without a year. This avoids deleting rows by their position, which could change if the data are updated. I then limit the analysis to 2000–2025 and sort the years.
+
+```{r}
+cmo_raw <- read_csv(
+  "../data/raw/CMO-AnnualPrice.csv",
+  na = c("", "NA", "…", "..."),
+  name_repair = "unique_quiet"
+)
+
+cmo_clean <- cmo_raw %>%
+  select(
+    year = Year,
+    cocoa = Cocoa,
+    coffee_arabica = `Coffee, Arabica`,
+    coffee_robusta = `Coffee, Robusta`
+  ) %>%
+  mutate(across(everything(), as.numeric)) %>%
+  filter(!is.na(year)) %>%
+  arrange(year)
+
+cmo_prices <- cmo_clean %>%
+  filter(year >= 2000, year <= 2025)
+
+glimpse(cmo_prices)
+```
+
+# Data quality
+
+## Coverage, missing values, and duplicate years
+
+```{r}
+coverage <- cmo_prices %>%
+  dplyr::summarise(
+    observations = n(),
+    first_year = min(year),
+    last_year = max(year),
+    unique_years = n_distinct(year)
+  )
+
+knitr::kable(coverage, caption = "Coverage of the selected price data")
+
+missing_values <- cmo_prices %>%
+  dplyr::summarise(across(everything(), ~ sum(is.na(.)))) %>%
+  pivot_longer(
+    cols = everything(),
+    names_to = "variable",
+    values_to = "missing_values"
+  )
+
+knitr::kable(missing_values, caption = "Missing values after cleaning")
+
+cmo_prices %>%
+  count(year) %>%
+  filter(n > 1)
+```
+
+There are 26 observations covering every year from 2000 through 2025. The selected data have no duplicate years or missing prices, so no missing-price imputation is needed. These checks apply to the selected variables and years; other commodities in the original file may have missing values.
+
+## Automated checks with dataReporter
+
+```{r}
+# Check price variables; year is a time identifier.
+dataReporter::check(cmo_prices %>% select(-year))
+
+# Also check directly for zero or negative prices.
+cmo_prices %>%
+  filter(cocoa <= 0 | coffee_arabica <= 0 | coffee_robusta <= 0)
+```
+All selected prices are positive. dataReporter flags cocoa prices of 1.14, 1.40, 6.37, and 6.72; Arabica’s price of 7.29; and Robusta prices of 3.84 and 4.19 as possible outliers. I retain these observations because unusual prices are relevant to our research questions, and an automated flag does not establish that a value is incorrect.
+
+# Price distributions and summary statistics
+
+## Explore distributions with dataReporter
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6
+#| fig-cap: "Distributions of the three annual real-price series, 2000–2025."
+#| fig-alt: "Distribution plots for cocoa, Arabica coffee, and Robusta coffee prices. High recent values extend the upper ends of the price distributions."
+
+dataReporter::visualize(cmo_prices %>% select(-year))
+```
+
+```{r}
+# Summarize cocoa with the package used for this EDA.
+dataReporter::summarize(cmo_prices$cocoa)
+```
+
+## Compare the three commodities
+
+```{r}
+# One row per commodity and year makes comparisons easier.
+cmo_long <- cmo_prices %>%
+  rename(
+    Cocoa = cocoa,
+    `Arabica coffee` = coffee_arabica,
+    `Robusta coffee` = coffee_robusta
+  ) %>%
+  pivot_longer(
+    cols = -year,
+    names_to = "commodity",
+    values_to = "real_price"
+  )
+
+price_summary <- cmo_long %>%
+  group_by(commodity) %>%
+  dplyr::summarise(
+    observations = n(),
+    minimum = min(real_price),
+    median = median(real_price),
+    mean = mean(real_price),
+    maximum = max(real_price),
+    standard_deviation = sd(real_price)
+  ) %>%
+  ungroup()
+
+knitr::kable(
+  price_summary,
+  digits = 2,
+  caption = "Annual real prices, 2000–2025 (2010 US dollars per kilogram)"
+)
+```
+
+Arabica has the highest median price, at about $3.34 per kilogram, compared with $2.30 for cocoa and $1.86 for Robusta. Cocoa ranges from $1.14 to $6.72. Its mean is above its median, which is consistent with high values pulling the average upward. These distributions describe the spread of prices but do not show when changes occurred, so I next examine the years directly.
+
+# How did prices change over time?
+
+```{r}
+#| fig-width: 9
+#| fig-height: 5
+#| fig-alt: "Three panels of annual real prices from 2000 to 2025 on the same vertical scale. All three reach their highest value in 2025. Cocoa rises sharply in 2024, while Arabica rises most sharply in 2025."
+
+ggplot(cmo_long, aes(x = year, y = real_price, color = commodity)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ commodity, ncol = 1) +
+  scale_color_manual(values = commodity_colors, guide = "none") +
+  scale_x_continuous(breaks = seq(2000, 2025, 5)) +
+  scale_y_continuous(limits = c(0, NA)) +
+  labs(
+    title = "Annual cocoa and coffee prices, 2000–2025",
+    subtitle = "Panels share the same price scale",
+    x = NULL,
+    y = "Real price (2010 US$/kg)",
+    caption = "Source: World Bank Commodity Price Data (Pink Sheet)"
+  )
+```
+
+All three commodities reach their highest annual real price within this study period in 2025: $6.72 for cocoa, $7.29 for Arabica, and $4.19 for Robusta. However, the paths differ. Cocoa's sharpest recent rise occurs in 2024, while Arabica's occurs in 2025. Looking only at their final prices would hide this difference in timing.
+
+# Which years had the biggest increases?
+
+Percentage changes compare each commodity with its own previous price. For example, a 100% increase means the price doubled. I calculate changes within each commodity after sorting by year. The first year, 2000, has no percentage change here because 1999 is outside the selected data.
+
+```{r}
+cmo_changes <- cmo_long %>%
+  group_by(commodity) %>%
+  arrange(year, .by_group = TRUE) %>%
+  mutate(annual_change = 100 * (real_price / lag(real_price) - 1)) %>%
+  ungroup()
+
+# Keep all ties if multiple years share the largest increase.
+largest_increases <- cmo_changes %>%
+  filter(!is.na(annual_change)) %>%
+  group_by(commodity) %>%
+  filter(annual_change == max(annual_change)) %>%
+  ungroup() %>%
+  select(commodity, year, annual_change)
+
+knitr::kable(
+  largest_increases,
+  digits = 1,
+  caption = "Largest annual real-price increases, 2001–2025 (%)"
+)
+```
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6
+#| fig-alt: "Annual percentage changes from 2001 through 2025 in three panels. Cocoa's largest rise is approximately 121 percent in 2024, Robusta's is 67 percent in 2024, and Arabica's is 49 percent in 2025."
+
+ggplot(cmo_changes %>% filter(!is.na(annual_change)),
+       aes(x = year, y = annual_change, fill = commodity)) +
+  geom_hline(yintercept = 0, color = "grey50") +
+  geom_col(width = 0.8) +
+  facet_wrap(~ commodity, ncol = 1) +
+  scale_fill_manual(values = commodity_colors, guide = "none") +
+  scale_x_continuous(breaks = seq(2000, 2025, 5)) +
+  scale_y_continuous(labels = scales::label_percent(scale = 1)) +
+  labs(
+    title = "Annual percentage changes in cocoa and coffee prices",
+    subtitle = "Each panel uses the same percentage-change scale",
+    x = NULL,
+    y = "Change from previous year",
+    caption = "Source: World Bank Commodity Price Data (Pink Sheet)"
+  )
+```
+
+Cocoa has the largest single-year percentage increase among the three commodities: about 121% in 2024. Robusta also has its largest increase in 2024, at about 67%. Arabica's largest increase occurs in 2025, at about 49%. Their biggest increases therefore do not all occur in the same year.
+
+# Did annual price changes move together?
+
+I compare percentage changes rather than price levels to examine whether the commodities tended to rise or fall together in the same year. This comparison uses 25 annual changes, from 2001 to 2025.
+
+```{r}
+changes_wide <- cmo_changes %>%
+  select(year, commodity, annual_change) %>%
+  pivot_wider(names_from = commodity, values_from = annual_change) %>%
+  filter(!is.na(Cocoa))
+
+change_correlations <- changes_wide %>%
+  select(-year) %>%
+  cor()
+
+knitr::kable(
+  change_correlations,
+  digits = 2,
+  caption = "Correlations between annual real-price percentage changes"
+)
+```
+
+The annual changes for cocoa and Arabica have a correlation of about 0.07, suggesting little linear association in the same year. Cocoa–Robusta and Arabica–Robusta each have a positive correlation of about 0.40. The three commodities therefore do not move together consistently. These correlations are descriptive and may be influenced by unusually large changes. They do not establish that one commodity causes or predicts another's price movement.
+
+# Main findings and next steps
+
+- All three commodities reach their highest real annual price within 2000–2025 in 2025.
+- Cocoa has the largest single-year percentage increase, approximately 121% in 2024.
+- The timing differs: cocoa and Robusta have their biggest increases in 2024, while Arabica's occurs in 2025.
+- The selected data contain no missing prices or duplicate years. High values are retained for investigation rather than automatically removed.
+
+These findings help identify the years the team should investigate further. Our next step is to compare cocoa prices with production data from [FAOSTAT](https://www.fao.org/faostat/en/#data/QCL), especially around the 2024 increase.
+
+# Limitations
+
+Annual averages can hide short-term spikes and differences in the timing of events within a year. This subset has only 26 annual observations, limiting the evidence available for more complex time-series analysis. The price data alone cannot identify supply shocks or explain their causes: production, weather, inventories, demand, and other information would be needed. The two CMO CSV files also come from the same source, so the team's final project still needs its planned second data source.
+
+# Resources
+
+- [World Bank Commodity Markets: Pink Sheet data](https://www.worldbank.org/en/research/commodity-markets)
+- [dataReporter reference manual](https://cran.r-project.org/web/packages/dataReporter/refman/dataReporter.html), particularly `check()`, `summarize()`, and `visualize()`
+- Our project proposal, including its comparison of the CSV exports with the original workbook
