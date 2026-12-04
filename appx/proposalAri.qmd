@@ -48,12 +48,12 @@ dat <- CMO_AnnualPrice_Real %>%
 
 ## Exploratory plots
 ```{r fig.height = 5, fig.width = 10}
-dat %>%
+dat |>
    rename(
     "Industrial metals" = industrial_idx,
     "Precious metals"   = precious_idx,
-    "Crude oil"         = oil) %>%
-  pivot_longer(-year) %>%
+    "Crude oil"         = oil) |>
+  pivot_longer(-year) |>
   ggplot(aes(year, value, colour = name)) +
   geom_line(linewidth = .9) +
   labs(y = "Real Price Index (2010 = 100)", colour = NULL,
@@ -87,5 +87,30 @@ library(DataExplorer)
 ```{r}
 create_report(CMO_AnnualPrice, y = "Crude oil, average")
   
+```
+
+
+
+```{r fig.width = 10}
+dat |>
+  rename(
+    "Industrial metals" = industrial_idx,
+    "Precious metals"   = precious_idx,
+    "Crude oil"         = oil) |>
+  pivot_longer(-year) |>
+  ggplot(aes(year, value, colour = name)) +
+  geom_hline(yintercept = 100, linetype = "dashed", colour = "grey70") +
+  geom_line(linewidth = .9) +
+  geom_vline(xintercept = c(1973, 1979, 2008, 2020),
+             linetype = "dotted", colour = "grey60") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(1960, 2020, by = 10)) +
+  labs(y = "Real Price Index (2010 = 100, log scale)", colour = NULL,
+       x = "Year",
+       title = "Real Crude Oil and Metal Prices (1960-2025)",
+       subtitle = "Dotted lines mark 1973, 1979, 2008 and 2020",
+       caption = "Source: World Bank Commodity Markets") +
+  theme_classic() +
+  theme(legend.position = "top")
 ```
 
