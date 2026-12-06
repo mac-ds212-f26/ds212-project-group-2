@@ -2,12 +2,21 @@
 title: "Ikareach Kimhor (Matin)"
 ---
 # Library Used
+
 ```{r}
+library(tidyverse)
 library(janitor)
-library(dplyr)
+library(vars)
+library(tseries)
+library(conflicted)
 library(visdat)
 library(SmartEDA)
 library(DataExplorer)
+
+conflicts_prefer(dplyr::select)
+
+# this will make sure the dataset loads properly
+setwd(this.path::this.dir())
 ```
 
 # Data

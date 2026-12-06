@@ -104,24 +104,24 @@ plot(forecast_10yr,
 
 ### Impulse Response Function (IRF)
 ```{r}
-irf_model <- irf(var_model, 
-                 impulse = "urea", 
-                 response = "rice_thai_5_percent", 
-                 n.ahead = 10, 
-                 boot = TRUE)
+irf_oil <- irf(var_model, 
+               impulse = "crude_oil_average",
+               response = "rice_thai_5_percent", 
+               n.ahead = 10, 
+               boot = TRUE)
 
-irf_df <- data.frame(
+irf_oil_df <- data.frame(
   year_after_shock = 0:10,
-  estimate = as.numeric(irf_model$irf$urea),
-  lower_ci = as.numeric(irf_model$Lower$urea),
-  upper_ci = as.numeric(irf_model$Upper$urea)
+  estimate = as.numeric(irf_oil$irf$crude_oil_average),
+  lower_ci = as.numeric(irf_oil$Lower$crude_oil_average),
+  upper_ci = as.numeric(irf_oil$Upper$crude_oil_average)
 )
 
-ggplot(irf_df, aes(x = year_after_shock, y = estimate)) +
-  geom_hline(yintercept = 0, color = "black", size = 0.8, linetype = "dashed") +
-  geom_ribbon(aes(ymin = lower_ci, ymax = upper_ci), fill = "#D95F02", alpha = 0.2) +
-  geom_line(color = "#D95F02", size = 1.2) +
-  geom_point(color = "#D95F02", size = 3) +
+ggplot(irf_oil_df, aes(x = year_after_shock, y = estimate)) +
+  geom_hline(yintercept = 0, color = "black", linewidth = 0.8, linetype = "dashed") +
+  geom_ribbon(aes(ymin = lower_ci, ymax = upper_ci), fill = "#1B9E77", alpha = 0.2) +
+  geom_line(color = "#1B9E77", linewidth = 1.2) +
+  geom_point(color = "#1B9E77", size = 3) +
   theme_minimal(base_size = 14) +
   theme(
     plot.title = element_text(face = "bold", size = 16, margin = margin(b = 10)),
@@ -130,11 +130,11 @@ ggplot(irf_df, aes(x = year_after_shock, y = estimate)) +
     panel.grid.major.x = element_blank()
   ) +
   labs(
-    title = "Macroeconomic Shock: Impact of Fertilizer Costs on Mekong Rice",
-    subtitle = "Impulse Response Function (VAR Model): Response to a systemic Urea price spike",
+    title = "Macroeconomic Shock: Impact of Crude Oil on SEA Rice Prices",
+    subtitle = "Impulse Response Function (VAR Model): Response to a systemic Crude Oil price spike",
     x = "Years Following the Initial Shock",
     y = "Change in Rice Price ($/mt)",
-    caption = "Proxy applied for Cambodian Rice Markets | 95% Bootstrap CI"
+    caption = "Source: World Bank CMO Data | 95% Bootstrap CI"
   ) +
   scale_x_continuous(breaks = seq(0, 10, 2))
 ```

@@ -72,7 +72,6 @@ model_data <- cmo_clean %>%
 ts_data <- ts(model_data[, c("crude_oil_average", "urea", "rice_thai_5_percent")], 
               start = min(model_data$year), 
               frequency = 1)
-
 ```
 
 # Analysis
@@ -91,28 +90,31 @@ plot(forecast_10yr,
      main = "10-Year Forecast: Benchmark SEA Rice Prices",
      xlab = "Year", 
      ylab = "Real Price ($/mt)")
+
+
 ```
 
-## Impulse Response Function (IRF)
+### Impulse Response Function (IRF)
 ```{r}
-irf_model <- irf(var_model, 
-                 impulse = "urea", 
-                 response = "rice_thai_5_percent", 
-                 n.ahead = 10, 
-                 boot = TRUE)
+irf_oil <- irf(var_model, 
+               impulse = "crude_oil_average",
+               response = "rice_thai_5_percent", 
+               n.ahead = 10, 
+               boot = TRUE)
 
-irf_df <- data.frame(
+irf_oil_df <- data.frame(
   year_after_shock = 0:10,
-  estimate = as.numeric(irf_model$irf$urea),
-  lower_ci = as.numeric(irf_model$Lower$urea),
-  upper_ci = as.numeric(irf_model$Upper$urea)
-)
+  estimate = as.numeric(irf_oil$irf$crude_oil_average),
+  lower_ci = as.numeric(irf_oil$Lower$crude_oil_average),
+  upper_ci = as.numeric(irf_oil$Upper$crude_oil_average))
+```
 
-ggplot(irf_df, aes(x = year_after_shock, y = estimate)) +
-  geom_hline(yintercept = 0, color = "black", size = 0.8, linetype = "dashed") +
-  geom_ribbon(aes(ymin = lower_ci, ymax = upper_ci), fill = "#D95F02", alpha = 0.2) +
-  geom_line(color = "#D95F02", size = 1.2) +
-  geom_point(color = "#D95F02", size = 3) +
+``` {r}
+ggplot(irf_oil_df, aes(x = year_after_shock, y = estimate)) +
+  geom_hline(yintercept = 0, color = "black", linewidth = 0.8, linetype = "dashed") +
+  geom_ribbon(aes(ymin = lower_ci, ymax = upper_ci), fill = "#1B9E77", alpha = 0.2) +
+  geom_line(color = "#1B9E77", linewidth = 1.2) +
+  geom_point(color = "#1B9E77", size = 3) +
   theme_minimal(base_size = 14) +
   theme(
     plot.title = element_text(face = "bold", size = 16, margin = margin(b = 10)),
@@ -121,13 +123,94 @@ ggplot(irf_df, aes(x = year_after_shock, y = estimate)) +
     panel.grid.major.x = element_blank()
   ) +
   labs(
-    title = "Macroeconomic Shock: Impact of Fertilizer Costs on Mekong Rice",
-    subtitle = "Impulse Response Function (VAR Model): Response to a systemic Urea price spike",
+    title = "Impact of Crude Oil on SEA Rice Prices",
+    subtitle = "Impulse Response Function (VAR Model): Response to a systemic Crude Oil price spike",
     x = "Years Following the Initial Shock",
     y = "Change in Rice Price ($/mt)",
-    caption = "Proxy applied for Cambodian Rice Markets | 95% Bootstrap CI"
+    caption = "Source: World Bank CMO Data | 95% Bootstrap CI"
   ) +
   scale_x_continuous(breaks = seq(0, 10, 2))
 ```
+
+```{r}
+irf_sig <- irf_oil_df %>% dplyr::filter(year_after_shock <= 2)
+irf_insig <- irf_oil_df %>% dplyr::filter(year_after_shock >= 2)
+
+peak_row <- irf_oil_df %>% dplyr::slice_max(estimate, n = 1)
+peak_x <- peak_row$year_after_shock
+peak_y <- peak_row$estimate
+
+col_sig   <- "#1B9E77"
+col_insig <- "#8C969E"
+col_text  <- "#222222"
+col_sub   <- "#666666"
+
+ggplot(irf_oil_df, aes(x = year_after_shock, y = estimate)) +
+  annotate("rect", xmin = 0, xmax = 2.35, ymin = -Inf, ymax = Inf,
+           fill = col_sig, alpha = 0.05) +
+  geom_ribbon(aes(ymin = lower_ci, ymax = upper_ci),
+              fill = col_sig, alpha = 0.14) +
+  geom_hline(yintercept = 0, color = "#333333", linewidth = 0.7, linetype = "dashed") +
+  geom_line(data = irf_insig, color = col_insig, linewidth = 1.1) +
+  geom_point(data = irf_insig, color = col_insig, size = 2.5) +
+  geom_line(data = irf_sig, color = col_sig, linewidth = 1.4) +
+  geom_point(data = irf_sig, color = col_sig, size = 3.2) +
+  geom_point(data = peak_row, color = col_sig, size = 5, shape = 21, fill = "white", stroke = 1.5) +
+  geom_point(data = peak_row, color = col_sig, size = 2.8) +
+  annotate("text", x = 3.1, y = peak_y + 7,
+           label = sprintf("Peak impact (+$%.0f/mt)", peak_y),
+           hjust = 0, vjust = 0, fontface = "bold", size = 4.2, color = col_sig) +
+  annotate("text", x = 3.1, y = peak_y + 4.2,
+           label = "Peaks 1 year after the\ncrude oil shock",
+           hjust = 0, vjust = 1, size = 3.6, color = col_sub, lineheight = 1.15) +
+  geom_curve(aes(x = 3.0, y = peak_y + 5.5, xend = peak_x + 0.12, yend = peak_y + 0.5),
+             curvature = 0.25, arrow = arrow(length = unit(0.18, "cm"), type = "closed"),
+             color = "#333333", linewidth = 0.5) +
+  annotate("text", x = 0.15, y = -9.5,
+           label = "Statistically significant (Years 0–2)",
+           hjust = 0, vjust = 0, fontface = "bold", size = 3.9, color = col_sig) +
+  annotate("text", x = 0.15, y = -12,
+           label = "95% confidence band stays strictly above zero",
+           hjust = 0, vjust = 1, size = 3.4, color = col_sub) +
+  annotate("text", x = 5.3, y = 21,
+           label = "Shock fades after Year 3",
+           hjust = 0, vjust = 0, fontface = "bold", size = 4, color = "#4A5568") +
+  annotate("text", x = 5.3, y = 18.2,
+           label = "Confidence interval crosses zero;\neffect gradually dissipates toward baseline",
+           hjust = 0, vjust = 1, size = 3.5, color = col_sub, lineheight = 1.15) +
+  geom_curve(aes(x = 5.2, y = 18.5, xend = 4.1, yend = 12.2),
+             curvature = 0.2, arrow = arrow(length = unit(0.18, "cm"), type = "closed"),
+             color = "#555555", linewidth = 0.5) +
+  annotate("text", x = 10.15, y = 3, label = "No change ($0)",
+           hjust = 1, size = 3.3, color = "#444444", fontface = "italic") +
+  scale_x_continuous(breaks = seq(0, 10, 2), expand = expansion(mult = c(0.03, 0.04))) +
+  scale_y_continuous(
+    limits = c(-18, 52),
+    breaks = seq(0, 40, 20),
+    labels = c("$0", "+$20", "+$40/mt")
+  ) +
+  labs(
+    title = "Crude Oil Spikes affecting SEA Rice Prices",
+    subtitle = "Simulation in the change of rice prices following a systemic crude oil shock",
+    x = "Years Following the Initial Shock",
+    y = NULL,
+    caption = "Source: World Bank Commodity Markets Outlook (CMO) - Note: Shaded band shows 95% bootstrap confidence interval."
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.title = element_text(face = "bold", size = 16.5, color = col_text, margin = margin(b = 6)),
+    plot.subtitle = element_text(size = 11.5, color = col_sub, margin = margin(b = 18)),
+    plot.caption = element_text(hjust = 0, size = 9.5, color = "#777777", margin = margin(t = 14)),
+    axis.title.x = element_text(size = 11, color = "#444444", margin = margin(t = 10)),
+    axis.text = element_text(color = "#444444", size = 11),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(color = "#E0E0E0", linetype = "dotted", linewidth = 0.6),
+    plot.margin = margin(16, 20, 14, 16)
+  )
+```
+
 
 > This plot took six visualization iterations to get right. Motivated by Cambodia's major export—jasmine rice (listed as Thai rice in this dataset); it explores rice price responses after an initial shock. Although the projected path looks logical, real-world prices typically revert to a baseline after a drop, and limited data restricts capturing full price dynamics or predicting sharp declines. VAR works well here as a modeling exercise, but the findings do not generalize broadly to real-world commodities.
