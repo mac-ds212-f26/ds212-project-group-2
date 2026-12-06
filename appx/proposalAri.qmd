@@ -8,7 +8,7 @@ format: html
 date: "2026-10-23"
 description: "Our research question: ???"
 ---
-# Library Used
+# Libraries Used
 
 ```{r}
 library (tidyverse)
@@ -21,38 +21,96 @@ library (janitor)
 library (fable)
 ```
 
-# Data
-## Import
+# Data Import
 ```{r}
-CMO_AnnualPrice <- read_csv("../data/raw/CMO-AnnualPrice.csv")
 CMO_AnnualPrice_Real <- read_csv("../data/raw/CMO-AnnualPriceReal.csv")
+# CMO_AnnualPrice (nominal) isn't needed anymore. Keep it only if you want a nominal comparison.
 ```
 
 ## Data Cleaning
 ```{r}
-CMO_AnnualPrice <- CMO_AnnualPrice %>%
-  slice(1:66) %>% 
-  mutate(
-    index_mean = rowMeans(
-      across(c(Gold, Silver, Copper, Tin, Lead, Zinc, Nickel, Platinum)), 
-      na.rm = TRUE
-    )
-  )
+industrial <- c("copper","tin","lead","zinc","nickel")
+precious   <- c("gold","silver","platinum")
 
+dat <- CMO_AnnualPrice_Real %>%
+  clean_names() %>%
+  slice(1:66) %>%
+  rename(year = 1) %>%
+  mutate(year = as.numeric(year)) %>%
+  mutate(across(c(all_of(c(industrial, precious)), crude_oil_average), ~ .x / .x[year == 2010] * 100)) %>%
+  mutate(
+    industrial_idx = rowMeans(across(all_of(industrial))),
+    precious_idx   = rowMeans(across(all_of(precious)))
+  ) %>%
+  select(year, industrial_idx, precious_idx, oil = crude_oil_average)
 ```
 
 
+## Exploratory plots
+```{r fig.height = 5, fig.width = 10}
+dat |>
+   rename(
+    "Industrial metals" = industrial_idx,
+    "Precious metals"   = precious_idx,
+    "Crude oil"         = oil) |>
+  pivot_longer(-year) |>
+  ggplot(aes(year, value, colour = name)) +
+  geom_line(linewidth = .9) +
+  labs(y = "Real Price Index (2010 = 100)", colour = NULL,
+       x = "Year",
+       title = "Real Crude Oil and Metal Prices (1960-2025)",
+       caption = "Source: World Bank Commodity Markets") +
+       theme_classic() +
+   scale_x_continuous(breaks = seq(1960, 2020, by = 10)) +
+   theme(legend.position = "top") 
+```
+
+## Growth rates
 ```{r}
-ggplot(CMO_AnnualPrice, aes( y = index_mean, x = Year)) +
-  geom_line()
+growth <- dat %>%
+  mutate(across(-year, ~ log(.x) - log(lag(.x)), .names = "d_{.col}")) %>%
+  select(year, starts_with("d_")) %>%
+  drop_na()
+```
+
+## Models
+```{r}
+summary(lm(d_industrial_idx ~ d_oil, data = growth))
+summary(lm(d_precious_idx   ~ d_oil, data = growth))
 ```
 
 
 ```{r}
 library(DataExplorer)
 ```
+
 ```{r}
 create_report(CMO_AnnualPrice, y = "Crude oil, average")
   
+```
+
+
+
+```{r fig.width = 10}
+dat |>
+  rename(
+    "Industrial metals" = industrial_idx,
+    "Precious metals"   = precious_idx,
+    "Crude oil"         = oil) |>
+  pivot_longer(-year) |>
+  ggplot(aes(year, value, colour = name)) +
+  geom_hline(yintercept = 100, linetype = "dashed", colour = "grey70") +
+  geom_line(linewidth = .9) +
+  geom_vline(xintercept = c(1973, 1979, 2008, 2020),
+             linetype = "dotted", colour = "grey60") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(1960, 2020, by = 10)) +
+  labs(y = "Real Price Index (2010 = 100, log scale)", colour = NULL,
+       x = "Year",
+       title = "Real Crude Oil and Metal Prices (1960-2025)",
+       subtitle = "Dotted lines mark 1973, 1979, 2008 and 2020",
+       caption = "Source: World Bank Commodity Markets") +
+  theme_classic() +
+  theme(legend.position = "top")
 ```
 
