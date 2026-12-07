@@ -25,6 +25,15 @@ setwd(getwd())
 ```{r}
 CMO_AnnualPrice <- read_csv("../data/raw/CMO-AnnualPrice.csv")
 CMO_AnnualPrice_Real <- read_csv("../data/raw/CMO-AnnualPriceReal.csv")
+
+
+
+
+dim(CMO_AnnualPrice_Real)
+
+
+
+summary(CMO_AnnualPrice_Real)
 ```
 
 ## Data Cleaning
@@ -69,3 +78,383 @@ ggplot(food_prices, aes(x = Year, y = price, color = commodity)) +
 ```
 
 > Cocoa and coffee prices rose in the last few years of our data, but their biggest jumps happened at different times. Cocoa went from $2.88 to $6.37 per kilogram between 2023 and 2024. Robusta also rose sharply in 2024, while Arabica had its biggest recent jump in 2025. This makes us want to look at what was happening to cocoa harvests when its price jumped.
+
+
+
+
+
+
+
+
+Visualization 2: Did average crude oil follow the same pattern?
+Oil and food prices use different units, so I compare their changes relative to 2019. Each commodity starts at 100; an index of 200 means its price doubled.
+
+
+```{r}
+# Compare recent changes using each commodity's 2019 price as a baseline
+oil_comparison <- CMO_AnnualPrice %>%
+  filter(Year >= 2000, Year <= 2025) %>%
+  select(
+    Year,
+    Cocoa,
+    Arabica = `Coffee, Arabica`,
+    Robusta = `Coffee, Robusta`,
+    `Average crude oil` = `Crude oil, average`
+  ) %>%
+  pivot_longer(
+    cols = -Year,
+    names_to = "commodity",
+    values_to = "price"
+  ) %>%
+  group_by(commodity) %>%
+  arrange(Year, .by_group = TRUE) %>%
+  mutate(price_index = 100 * price / price[Year == 2010]) %>%
+  ungroup()
+```
+
+
+
+```{r}
+#| fig-width: 9
+#| fig-height: 5
+#| fig-alt: "Indexed real prices from 2010. Cocoa and both coffees end above 250, while average crude oil ends slightly below its starting value of 100."
+
+ggplot(
+  oil_comparison,
+  aes(
+    x = Year,
+    y = price_index,
+    color = commodity,
+    linetype = commodity
+  )
+) +
+  geom_hline(yintercept = 100, color = "grey75") +
+  geom_line(linewidth = 1.2) +
+  scale_color_manual(
+    values = c(
+      "Cocoa" = "red",
+      "Arabica" = "yellow",
+      "Robusta" = "#16705B",
+      "Average crude oil" = "#333333"
+    )
+  ) +
+  scale_linetype_manual(
+    values = c(
+      "Cocoa" = "solid",
+      "Arabica" = "solid",
+      "Robusta" = "solid",
+      "Average crude oil" = "dashed"
+    )
+  ) +
+  scale_x_continuous(
+  breaks = c(2000, 2005, 2010, 2015, 20)
+) +
+  scale_y_continuous(
+    limits = c(0, NA),
+    breaks = seq(0, 300, 50)
+  ) +
+  labs(
+    title = "Cocoa and coffee surged in 2024–2025 as average crude oil fell",
+subtitle = "Annual inflation-adjusted prices, 2000–2025; indexed to 2010 = 100",
+    x = NULL,
+    y = "Price index (2010 = 100)",
+    color = NULL,
+    linetype = NULL,
+    caption = "Source: World Bank Commodity Price Data (Pink Sheet)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "bottom")
+```
+> Across 2000–2025, cocoa, coffee, and average crude oil prices did not move together consistently. Their recent divergence is particularly clear: in 2024, cocoa rose about 121% and Robusta rose 67%, while average crude oil fell 3%. In 2025, Arabica rose about 49%, while average crude oil fell another 15%. These spikes happened without a simultaneous increase in average crude oil prices, pointing us toward investigating other factors, including crop production and harvests. The graph alone cannot rule out oil’s influence.
+
+
+
+```{r}
+#| fig-width: 11
+#| fig-height: 4.5
+#| fig-alt: "Heatmap of annual percentage changes in cocoa, Arabica, Robusta, and average crude oil prices from 2000 to 2025. Red indicates increases and blue indicates decreases. Labels highlight changes in 2024 and 2025."
+
+# Calculate changes within each commodity
+oil_changes <- oil_comparison %>%
+  group_by(commodity) %>%
+  arrange(Year, .by_group = TRUE) %>%
+  mutate(
+    annual_change = 100 * (
+      price_index / dplyr::lag(price_index) - 1
+    )
+  ) %>%
+  ungroup()
+
+ggplot(oil_changes, aes(x = Year, y = commodity)) +
+  geom_tile(
+    aes(fill = annual_change),
+    color = "white",
+    linewidth = 0.7
+  ) +
+  # Label the recent years that are central to our story
+  geom_text(
+    data = oil_changes %>% filter(Year >= 2024),
+    aes(
+      label = paste0(round(annual_change), "%"),
+      color = if_else(
+        abs(annual_change) >= 70,
+        "white",
+        "black"
+      )
+    ),
+    size = 3.5,
+    fontface = "bold"
+  ) +
+  scale_color_identity() +
+  scale_fill_gradient2(
+    low = "#2166AC",
+    mid = "white",
+    high = "#B2182B",
+    midpoint = 0,
+    na.value = "grey85",
+    name = "Annual change",
+    labels = scales::label_percent(scale = 1)
+  ) +
+  scale_x_continuous(
+    breaks = c(2000, 2005, 2010, 2015, 2020, 2025),
+    expand = expansion(add = 0.5)
+  ) +
+  labs(
+    title = "Recent cocoa and coffee gains contrast with falling oil prices",
+    subtitle = "Annual price changes, 2000–2025 | Red = increase; blue = decrease",
+    x = NULL,
+    y = NULL,
+    caption = paste(
+      "Source: World Bank Commodity Price Data (Pink Sheet)",
+      "Grey = no previous year in the selected data",
+      sep = "\n"
+    )
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid = element_blank(),
+    legend.position = "bottom",
+    axis.text.y = element_text(face = "bold"),
+    plot.title = element_text(face = "bold")
+  )
+```
+```{r}
+#| fig-width: 13
+#| fig-height: 4.5
+#| fig-alt: "Heatmap showing annual percentage changes for cocoa, Arabica, Robusta, and average crude oil from 2000 to 2025. Every available change is labeled. Red indicates increases, blue indicates decreases, and grey indicates unavailable changes."
+
+# Calculate annual changes separately for each commodity
+oil_changes <- oil_comparison %>%
+  group_by(commodity) %>%
+  arrange(Year, .by_group = TRUE) %>%
+  mutate(
+    annual_change = 100 * (
+      price_index / dplyr::lag(price_index) - 1
+    )
+  ) %>%
+  ungroup() %>%
+  mutate(
+    commodity = factor(
+      commodity,
+      levels = c(
+        "Average crude oil",
+        "Robusta",
+        "Arabica",
+        "Cocoa"
+      )
+    )
+  )
+
+# Create the heatmap with a label in every cell
+ggplot(oil_changes, aes(x = Year, y = commodity)) +
+  geom_tile(
+  aes(fill = annual_change),
+  color = "white",
+  linewidth = 0.7
+)+
+  geom_text(
+    aes(
+      label = if_else(
+        is.na(annual_change),
+        "—",
+        paste0(round(annual_change), "%")
+      ),
+      color = if_else(
+        abs(annual_change) >= 70,
+        "white",
+        "black",
+        missing = "black"
+      )
+    ),
+    size = 3,
+    fontface = "bold"
+  ) +
+  scale_color_identity() +
+  scale_fill_gradient2(
+    low = "#2166AC",
+    mid = "white",
+    high = "#B2182B",
+    midpoint = 0,
+    na.value = "grey85",
+    name = "Annual change",
+    labels = scales::label_percent(scale = 1)
+  ) +
+  scale_x_continuous(
+    breaks = c(2010, 2015, 2020),
+    expand = expansion(add = 0.5)
+  ) +
+  labs(
+    title = "Recent cocoa and coffee gains contrast with falling oil prices",
+    subtitle = "Annual price changes, 2000–2025 | Red = increase; blue = decrease",
+    x = NULL,
+    y = NULL,
+    caption = paste(
+      "Source: World Bank Commodity Price Data (Pink Sheet)",
+      "Grey / — = change unavailable; 2000 has no previous year in the selected data",
+      sep = "\n"
+    )
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid = element_blank(),
+    legend.position = "bottom",
+    axis.text.y = element_text(face = "bold"),
+    plot.title = element_text(face = "bold")
+  )
+```
+
+This uses your full **`CMO_AnnualPrice_Real`** dataset to include **2000–2025**, adds black cell borders, and caps **color intensity** at ±50% while keeping the actual percentage labels.
+
+
+```{r}
+#| fig-width: 13
+#| fig-height: 4.5
+#| fig-align: center
+#| out-width: "100%"
+#| fig-alt: "Heatmap showing annual percentage changes for cocoa, Arabica, Robusta, and average crude oil from 2000 to 2025. Every available change is labeled. Colors saturate at minus and plus 50 percent; labels retain actual values."
+
+# Prepare the full 2000–2025 range
+heatmap_prices <- CMO_AnnualPrice_Real %>%
+  dplyr::filter(Year >= 2000, Year <= 2025) %>%
+  dplyr::select(
+    Year,
+    Cocoa,
+    Arabica = `Coffee, Arabica`,
+    Robusta = `Coffee, Robusta`,
+    `Average crude oil` = `Crude oil, average`
+  ) %>%
+  pivot_longer(
+    cols = -Year,
+    names_to = "commodity",
+    values_to = "price"
+  )
+
+# Calculate annual changes separately for each commodity
+oil_changes <- heatmap_prices %>%
+  group_by(commodity) %>%
+  arrange(Year, .by_group = TRUE) %>%
+  mutate(
+    annual_change = 100 * (
+      price / dplyr::lag(price) - 1
+    )
+  ) %>%
+  ungroup() %>%
+  mutate(
+    commodity = factor(
+      commodity,
+      levels = c(
+        "Average crude oil",
+        "Robusta",
+        "Arabica",
+        "Cocoa"
+      )
+    )
+  )
+
+# Create the heatmap with a label in every cell
+ggplot(oil_changes, aes(x = Year, y = commodity)) +
+  geom_tile(
+    aes(fill = annual_change),
+    color = "black",
+    linewidth = 0.4
+  ) +
+  geom_text(
+    aes(
+      label = if_else(
+        is.na(annual_change),
+        "—",
+        paste0(round(annual_change), "%")
+      ),
+      color = if_else(
+        abs(annual_change) >= 40,
+        "white",
+        "black",
+        missing = "black"
+      )
+    ),
+    size = 3,
+    fontface = "bold"
+  ) +
+  scale_color_identity() +
+  scale_fill_gradient2(
+    low = "#2166AC",
+    mid = "white",
+    high = "#B2182B",
+    midpoint = 0,
+    limits = c(-50, 50),
+    oob = scales::oob_squish,
+    breaks = c(-50, -25, 0, 25, 50),
+    labels = c("≤−50%", "−25%", "0%", "+25%", "≥+50%"),
+    na.value = "grey85",
+    name = "Annual change"
+  ) +
+  scale_x_continuous(
+    breaks = c(2000, 2005, 2010, 2015, 2020, 2025),
+    limits = c(1999.5, 2025.5),
+    expand = expansion(mult = 0)
+  ) +
+  labs(
+    title = "Recent cocoa and coffee gains contrast with falling oil prices",
+    subtitle = "Annual price changes, 2000–2025 | Red = increase; blue = decrease",
+    x = NULL,
+    y = NULL,
+    caption = paste(
+      "Source: World Bank Commodity Price Data (Pink Sheet)",
+      "Colors saturate at ±50%; labels show actual percentage changes.",
+      "Grey / — = change unavailable; 2000 has no previous year in the selected data.",
+      sep = "\n"
+    )
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+  panel.grid = element_blank(),
+  legend.position = "bottom",
+  legend.key.width = grid::unit(1.3, "cm"),
+  axis.text.y = element_text(face = "bold"),
+  plot.title.position = "plot",
+  plot.caption.position = "plot",
+  plot.title = element_text(face = "bold", hjust = 0.5),
+  plot.subtitle = element_text(hjust = 0.5),
+  plot.caption = element_text(hjust = 0.5)
+)
+```
+
+
+
+
+# MAKE IT MORE INTERACTIVE, DO REGRESSION TO SEE IF OUR VARS ARE CORRELATED
+
+
+Slide 1 — MOCHACCINO
+“I explored cocoa, Arabica, and Robusta prices from 2000 to 2025. These prices are already adjusted for inflation and expressed in 2010 U.S. dollars per kilogram.
+
+The sharpest changes appear near the end. Cocoa more than doubled between 2023 and 2024, rising from about $2.88 to $6.37 per kilogram. Robusta also rose sharply in 2024, while Arabica’s biggest increase came in 2025.
+
+This raises a question: did these price jumps happen alongside rising average crude oil prices?”
+
+Slide 2 — MOCHACCINO vs OIL
+“To compare food prices with average crude oil, I set each commodity’s 2019 price to 100. A value of 200 means twice its own 2019 price. This lets us compare relative changes despite their different units.
+
+The clearest divergence appears in 2024 and 2025. In 2024, cocoa rose about 121% and Robusta rose 67%, while average crude oil fell about 3%. In 2025, Arabica jumped about 49%, while average crude oil fell another 15%.
+
+So these recent spikes happened while oil prices were falling. This does not rule out oil’s influence, but rising oil prices alone do not explain the pattern. We should also investigate factors specific to these crops, such as production and harvests.”
