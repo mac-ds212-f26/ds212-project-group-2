@@ -208,8 +208,7 @@ ggplot(irf_oil_df, aes(x = year_after_shock, y = estimate)) +
     panel.grid.minor = element_blank(),
     panel.grid.major.x = element_blank(),
     panel.grid.major.y = element_line(color = "#E0E0E0", linetype = "dotted", linewidth = 0.6),
-    plot.margin = margin(16, 20, 14, 16)
-  )
+    plot.margin = margin(16, 20, 14, 16))
 ```
 
 

@@ -1,9 +1,55 @@
 ---
-title: "Food Report"
-author:
-  - Ikareach Kimhor (Matin)
-  - Ari Cohen
-  - Joseph Saputra
-format: html
+title: "Sonny Side Egg"
 date: "2026-10-23"
+format:
+  html:
+    css: style.css
 ---
+
+```{r}
+#| label: setup
+#| include: false # keep this false so that it won't render onto the HTML
+
+# Please load all the libraries and dataset here, including what you cleaned
+library(tidyverse)
+library(readxl)
+
+
+
+```
+
+::: section-header
+[01]{.section-number}
+
+# Overview {.section-title}
+:::
+
+During the Angkor Empire, trade was limited to essentials and select luxuries: the empire exported raw forest, wildlife, and agricultural goods while importing ceramics, textiles, and glassware.
+Everything else had to be produced locally or gone without.
+Today, industrialization and globalization have transformed Cambodia, and the rest of the world, into nodes in a dense, interconnected web of global commodities.
+
+::: subsection-header
+[1.1]{.section-number}
+
+## World Bank CMO Database {.section-title}
+
+[Why this database works?]{.section-subtitle}
+:::
+
+::: section-header
+[02]{.section-number}
+
+# Closer Look {.section-title}
+:::
+
+::: section-header
+[03]{.section-number}
+
+# Forecasting {.section-title}
+:::
+
+::: section-header
+[04]{.section-number}
+
+# Conclusions {.section-title}
+:::
