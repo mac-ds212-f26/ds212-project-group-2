@@ -1,0 +1,110 @@
+/* 1. Load Playfair Display and Inter from Google Fonts */
+@import url('https://googleapis.com');
+
+/* 2. Document Title ("Sonny Side Egg" - Gold, Centered, Larger than Headers) */
+#title-block-header .title,
+header#title-block-header h1.title,
+h1.title {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 4.5rem !important;
+  font-weight: 400 !important;
+  color: #c59b27 !important;
+  text-align: center !important;
+  line-height: 1.1;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+/* Center the date metadata under the gold title */
+#title-block-header .quarto-title-meta,
+#title-block-header .quarto-title-meta-contents {
+  text-align: center !important;
+  justify-content: center !important;
+  margin-bottom: 2.5rem;
+}
+
+/* 3. Main Section Headers (01, 02, 03, 04) */
+.section-header {
+  margin-top: 3rem;
+  margin-bottom: 1.5rem;
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.section-number {
+  display: block;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 3.5rem;
+  font-weight: 400;
+  color: #f47a55;
+  line-height: 1;
+  margin-bottom: 0.4rem;
+}
+
+h1.section-title,
+.section-title {
+  margin: 0 !important;
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 3.2rem !important;
+  font-weight: 400 !important;
+  color: #1c1c1c !important;
+  line-height: 1.1;
+  border-bottom: none !important;
+}
+
+/* 4. Subsection Headers (1.1) */
+.subsection-header {
+  margin-top: 2rem;
+  margin-bottom: 1.2rem;
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.subsection-header .section-number {
+  font-size: 2rem;
+  margin-bottom: 0.25rem;
+}
+
+.subsection-header h2.section-title,
+.subsection-header .section-title {
+  font-size: 2rem !important;
+  border-bottom: none !important;
+}
+
+.section-subtitle {
+  display: block;
+  margin-top: 0.5rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: #666666;
+  line-height: 1.4;
+}
+
+.subsection-header .section-subtitle {
+  font-size: 1rem;
+  margin-top: 0.4rem;
+}
+
+/* 5. Body Text & Links */
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: #1c1c1c;
+}
+
+p {
+  margin-bottom: 1.4rem;
+  max-width: 68ch;
+}
+
+a {
+  color: #3b7ea1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: #f47a55;
+}
