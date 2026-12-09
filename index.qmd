@@ -10,8 +10,10 @@ format:
 #| label: setup
 #| include: false
 
+# Set working directory to the folder containing this .qmd file
+setwd(this.path::this.dir())
 
-# libraries
+# Core libraries
 library(tidyverse)
 library(janitor)
 library(vars)
@@ -22,15 +24,41 @@ library(countrycode)
 library(tradestatistics)
 library(gt)
 
-# conflict preferences
+# Resolve function name conflicts explicitly
 conflicts_prefer(dplyr::select)
 conflicts_prefer(dplyr::filter)
 setwd(this.path::this.dir())
 
 
-# dataset and cleaning
-CMO_AnnualPrice <- read_csv("data/raw/CMO-AnnualPrice.csv")
-CMO_AnnualPrice_Real <- read_csv("data/raw/CMO-AnnualPriceReal.csv")
+CMO_AnnualPrice <- readr::read_csv(
+  "data/raw/CMO-AnnualPrice.csv",
+  na = c("", "NA", "..", "...", "…"),
+  show_col_types = FALSE
+)
+
+CMO_AnnualPrice_Real <- readr::read_csv(
+  "data/raw/CMO-AnnualPriceReal.csv",
+  na = c("", "NA", "..", "...", "…"),
+  show_col_types = FALSE
+)
+
+cmo_clean <- CMO_AnnualPrice_Real %>%
+  dplyr::select(-dplyr::starts_with("...")) %>%
+  dplyr::mutate(dplyr::across(where(is.character), ~dplyr::na_if(., "…"))) %>%
+  dplyr::mutate(dplyr::across(-Year, as.numeric)) %>%
+  janitor::clean_names()
+
+model_data <- cmo_clean %>%
+  dplyr::select(year, crude_oil_average, urea, rice_thai_5_percent) %>%
+  tidyr::drop_na()
+
+ts_data <- stats::ts(
+  model_data[, c("crude_oil_average", "urea", "rice_thai_5_percent")],
+  start = min(model_data$year),
+  frequency = 1
+)
+
+var_model <- vars::VAR(ts_data, p = 2, type = "both")
 ```
 ::: section-header
 [01]{.section-number}
@@ -631,6 +659,319 @@ Cocoa has a weak negative correlation of **−0.15** with oil. Arabica and Robus
 
 # Forecasting {.section-title}
 :::
+
+Commodities do not move in isolation—when one rises, input and transport costs can pull others up with it. Focusing on Southeast Asian benchmark rice (`rice_thai_5_percent`, a key proxy for Cambodia's jasmine rice exports) alongside crude oil and urea fertilizer in a Vector Autoregression (VAR) model, we track historical price shifts, a 10-year forecast, and how an oil shock ripples into rice.
+
+::: chart-header
+**Historical Real Price of Thai 5% Broken Rice**
+
+[Inflation-adjusted price ($/mt) over time, showing long-run drift and sharp supply-shock spikes.]{.chart-subtitle}
+:::
+
+```{r}
+#| label: fig-rice-history-concise
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8.5
+#| fig-height: 3.8
+
+rice_hist_df <- cmo_clean %>%
+  dplyr::select(year, rice_thai_5_percent) %>%
+  tidyr::drop_na()
+
+ggplot2::ggplot(rice_hist_df, ggplot2::aes(x = year, y = rice_thai_5_percent)) +
+  ggplot2::geom_line(color = "#132E35", linewidth = 1.1) +
+  ggplot2::geom_point(color = "#f47a55", size = 1.4, alpha = 0.7) +
+  ggplot2::scale_x_continuous(breaks = seq(1960, 2025, 10)) +
+  ggplot2::scale_y_continuous(labels = scales::dollar_format(suffix = "/mt")) +
+  ggplot2::labs(
+    x = NULL,
+    y = NULL,
+    caption = "Source: World Bank CMO (Real USD)"
+  ) +
+  ggplot2::theme_minimal(base_size = 11.5) +
+  ggplot2::theme(
+    plot.background = ggplot2::element_rect(fill = "transparent", color = NA),
+    panel.background = ggplot2::element_rect(fill = "transparent", color = NA),
+    plot.caption.position = "plot",
+    plot.caption = ggplot2::element_text(hjust = 0, size = 9.5, color = "#666666", margin = ggplot2::margin(t = 10)),
+    axis.text = ggplot2::element_text(color = "#333333", size = 10.5),
+    panel.grid.minor = ggplot2::element_blank(),
+    panel.grid.major.x = ggplot2::element_blank(),
+    panel.grid.major.y = ggplot2::element_line(color = "#E5E2DC", linewidth = 0.5),
+    plot.margin = ggplot2::margin(6, 12, 4, 6)
+  )
+```
+
+::: chart-header
+**10-Year VAR Forecast: Real SEA Rice Prices**
+
+[Projected rice price ($/mt) and 95% confidence band from the joint crude oil, urea, and rice VAR model.]{.chart-subtitle}
+:::
+
+```{r}
+#| label: fig-rice-10yr-forecast
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8.5
+#| fig-height: 3.8
+
+fcst_10yr <- stats::predict(var_model, n.ahead = 10, ci = 0.95)
+rice_fcst <- as.data.frame(fcst_10yr$fcst$rice_thai_5_percent)
+
+last_yr <- max(model_data$year)
+last_val <- tail(model_data$rice_thai_5_percent, 1)
+
+hist_tail <- model_data %>%
+  dplyr::filter(year >= last_yr - 15) %>%
+  dplyr::transmute(
+    year = year,
+    fcst = rice_thai_5_percent,
+    lower = rice_thai_5_percent,
+    upper = rice_thai_5_percent,
+    stage = "Historical"
+  )
+
+fcst_df <- tibble::tibble(
+  year = seq.int(last_yr + 1, last_yr + 10),
+  fcst = as.numeric(rice_fcst$fcst),
+  lower = as.numeric(rice_fcst$lower),
+  upper = as.numeric(rice_fcst$upper),
+  stage = "Forecast"
+)
+
+bridge_row <- tibble::tibble(
+  year = last_yr,
+  fcst = last_val,
+  lower = last_val,
+  upper = last_val,
+  stage = "Forecast"
+)
+
+plot_fcst_df <- dplyr::bind_rows(hist_tail, bridge_row, fcst_df)
+
+ggplot2::ggplot(plot_fcst_df, ggplot2::aes(x = year, y = fcst)) +
+  ggplot2::geom_ribbon(
+    data = dplyr::filter(plot_fcst_df, stage == "Forecast"),
+    ggplot2::aes(ymin = lower, ymax = upper),
+    fill = "#132E35",
+    alpha = 0.12
+  ) +
+  ggplot2::geom_line(
+    data = dplyr::filter(plot_fcst_df, stage == "Historical"),
+    color = "#132E35",
+    linewidth = 1.1
+  ) +
+  ggplot2::geom_line(
+    data = dplyr::filter(plot_fcst_df, stage == "Forecast"),
+    color = "#f47a55",
+    linewidth = 1.15,
+    linetype = "solid"
+  ) +
+  ggplot2::geom_vline(
+    xintercept = last_yr + 0.5,
+    linetype = "dashed",
+    color = "#8C8A84",
+    linewidth = 0.6
+  ) +
+  ggplot2::scale_x_continuous(breaks = scales::pretty_breaks(n = 7)) +
+  ggplot2::scale_y_continuous(labels = scales::dollar_format(suffix = "/mt")) +
+  ggplot2::labs(
+    x = NULL,
+    y = NULL,
+    caption = "Source: World Bank CMO · VAR(2) 10-year projection with 95% interval"
+  ) +
+  ggplot2::theme_minimal(base_size = 11.5) +
+  ggplot2::theme(
+    plot.background = ggplot2::element_rect(fill = "transparent", color = NA),
+    panel.background = ggplot2::element_rect(fill = "transparent", color = NA),
+    plot.caption.position = "plot",
+    plot.caption = ggplot2::element_text(hjust = 0, size = 9.5, color = "#666666", margin = ggplot2::margin(t = 10)),
+    axis.text = ggplot2::element_text(color = "#333333", size = 10.5),
+    panel.grid.minor = ggplot2::element_blank(),
+    panel.grid.major.x = ggplot2::element_blank(),
+    panel.grid.major.y = ggplot2::element_line(color = "#E5E2DC", linewidth = 0.5),
+    plot.margin = ggplot2::margin(6, 12, 4, 6)
+  )
+```
+
+::: chart-header
+**Crude Oil Shock Spillover to SEA Rice Prices**
+
+[Impulse response showing how a crude oil price shock shifts rice prices ($/mt) over 10 years.]{.chart-subtitle}
+:::
+
+```{r}
+#| label: fig-oil-rice-irf-concise
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 8.5
+#| fig-height: 4.4
+
+set.seed(123)
+
+irf_oil <- vars::irf(
+  var_model,
+  impulse = "crude_oil_average",
+  response = "rice_thai_5_percent",
+  n.ahead = 10,
+  boot = TRUE,
+  ci = 0.95,
+  runs = 200
+)
+
+irf_oil_df <- tibble::tibble(
+  year_after_shock = 0:10,
+  estimate = as.numeric(irf_oil$irf$crude_oil_average),
+  lower_ci = as.numeric(irf_oil$Lower$crude_oil_average),
+  upper_ci = as.numeric(irf_oil$Upper$crude_oil_average)
+) %>%
+  dplyr::mutate(
+    lower_ci = tidyr::replace_na(lower_ci, 0),
+    upper_ci = tidyr::replace_na(upper_ci, 0)
+  )
+
+irf_sig   <- irf_oil_df %>% dplyr::filter(year_after_shock <= 2)
+irf_insig <- irf_oil_df %>% dplyr::filter(year_after_shock >= 2)
+
+peak_row <- irf_oil_df %>% dplyr::slice_max(estimate, n = 1)
+peak_x   <- peak_row$year_after_shock
+peak_y   <- peak_row$estimate
+
+y_min_plot <- min(-18, floor(min(irf_oil_df$lower_ci, na.rm = TRUE) / 5) * 5)
+y_max_plot <- max(48, ceiling(max(c(irf_oil_df$upper_ci, peak_y + 12), na.rm = TRUE) / 5) * 5)
+
+col_sig    <- "#132E35"
+col_accent <- "#f47a55"
+col_insig  <- "#8C969E"
+col_sub    <- "#555555"
+
+ggplot2::ggplot(irf_oil_df, ggplot2::aes(x = year_after_shock, y = estimate)) +
+  ggplot2::annotate(
+    "rect",
+    xmin = -0.3, xmax = 2.25, ymin = -Inf, ymax = Inf,
+    fill = col_sig, alpha = 0.05
+  ) +
+  ggplot2::geom_ribbon(
+    ggplot2::aes(ymin = lower_ci, ymax = upper_ci),
+    fill = col_sig, alpha = 0.13
+  ) +
+  ggplot2::geom_hline(
+    yintercept = 0,
+    color = "#333333",
+    linewidth = 0.65,
+    linetype = "dashed"
+  ) +
+  ggplot2::geom_line(data = irf_insig, color = col_insig, linewidth = 1.05) +
+  ggplot2::geom_point(data = irf_insig, color = col_insig, size = 2.4) +
+  ggplot2::geom_line(data = irf_sig, color = col_sig, linewidth = 1.35) +
+  ggplot2::geom_point(data = irf_sig, color = col_sig, size = 3.0) +
+  ggplot2::geom_point(
+    data = peak_row,
+    color = col_accent,
+    size = 5.2,
+    shape = 21,
+    fill = "#FFFFFF",
+    stroke = 1.6
+  ) +
+  ggplot2::geom_point(data = peak_row, color = col_accent, size = 2.6) +
+  ggplot2::annotate(
+    "text",
+    x = min(3.2, peak_x + 1.4), y = peak_y + 7,
+    label = sprintf("Peak impact (+$%.1f/mt)", peak_y),
+    hjust = 0, vjust = 0,
+    fontface = "bold", size = 3.8, color = col_accent
+  ) +
+  ggplot2::annotate(
+    "text",
+    x = min(3.2, peak_x + 1.4), y = peak_y + 4.5,
+    label = sprintf("Peaks %d year%s after shock", peak_x, ifelse(peak_x == 1, "", "s")),
+    hjust = 0, vjust = 1,
+    size = 3.3, color = col_sub, lineheight = 1.15
+  ) +
+  ggplot2::geom_curve(
+    data = peak_row,
+    ggplot2::aes(
+      x = min(3.1, peak_x + 1.3),
+      y = peak_y + 5.5,
+      xend = peak_x + 0.15,
+      yend = peak_y + 0.6
+    ),
+    curvature = 0.25,
+    arrow = ggplot2::arrow(length = ggplot2::unit(0.16, "cm"), type = "closed"),
+    color = "#333333",
+    linewidth = 0.5
+  ) +
+  ggplot2::annotate(
+    "text",
+    x = 0.0, y = y_min_plot + 5.5,
+    label = "Early window (Years 0–2)",
+    hjust = 0, vjust = 0,
+    fontface = "bold", size = 3.6, color = col_sig
+  ) +
+  ggplot2::annotate(
+    "text",
+    x = 0.0, y = y_min_plot + 3.2,
+    label = "95% bootstrap band & point path",
+    hjust = 0, vjust = 1,
+    size = 3.1, color = col_sub
+  ) +
+  ggplot2::annotate(
+    "text",
+    x = 5.2, y = y_max_plot * 0.42,
+    label = "Effect tapers over horizon",
+    hjust = 0, vjust = 0,
+    fontface = "bold", size = 3.6, color = "#4A5568"
+  ) +
+  ggplot2::annotate(
+    "text",
+    x = 5.2, y = y_max_plot * 0.42 - 2.5,
+    label = "Gradually converges toward\nbaseline over subsequent years",
+    hjust = 0, vjust = 1,
+    size = 3.2, color = col_sub, lineheight = 1.15
+  ) +
+  ggplot2::annotate(
+    "text",
+    x = 10.0, y = 1.5,
+    label = "No change ($0)",
+    hjust = 1, vjust = 0,
+    size = 3.1, color = "#444444", fontface = "italic"
+  ) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 10, 2)) +
+  ggplot2::scale_y_continuous(
+    breaks = scales::pretty_breaks(n = 5),
+    labels = function(x) ifelse(x == 0, "$0", ifelse(x > 0, paste0("+$", x, "/mt"), paste0("-$", abs(x), "/mt")))
+  ) +
+  ggplot2::coord_cartesian(
+    xlim = c(-0.3, 10.3),
+    ylim = c(y_min_plot, y_max_plot),
+    clip = "off"
+  ) +
+  ggplot2::labs(
+    x = "Years Following the Initial Shock",
+    y = NULL,
+    caption = "Source: World Bank CMO · 95% bootstrap confidence interval"
+  ) +
+  ggplot2::theme_minimal(base_size = 12) +
+  ggplot2::theme(
+    plot.background = ggplot2::element_rect(fill = "transparent", color = NA),
+    panel.background = ggplot2::element_rect(fill = "transparent", color = NA),
+    plot.caption.position = "plot",
+    plot.caption = ggplot2::element_text(hjust = 0, size = 9.5, color = "#666666", margin = ggplot2::margin(t = 12)),
+    axis.title.x = ggplot2::element_text(size = 10.5, color = "#333333", margin = ggplot2::margin(t = 8)),
+    axis.text = ggplot2::element_text(color = "#333333", size = 10.5),
+    axis.text.x = ggplot2::element_text(margin = ggplot2::margin(t = 4)),
+    panel.grid.minor = ggplot2::element_blank(),
+    panel.grid.major.x = ggplot2::element_blank(),
+    panel.grid.major.y = ggplot2::element_line(color = "#E5E2DC", linewidth = 0.5),
+    plot.margin = ggplot2::margin(10, 14, 6, 8)
+  )
+```
+
+Together, these views show why commodity markets behave as a connected system: oil and fertilizer costs feed into food production, pushing rice higher after shocks, while real-world price reversion and annual data limits mean the forecast is best read as a directional guide rather than a fixed prediction.
 
 ::: section-header
 [04]{.section-number}
