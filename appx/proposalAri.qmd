@@ -106,7 +106,7 @@ dat |>
   pivot_longer(-year) |>
   ggplot() +
   geom_rect(data = recessions, aes(xmin = start, xmax = end, ymin = 0.01, ymax = Inf),
-             fill = "grey60", alpha = 0.5) +
+             fill = "grey60", alpha = 0.3) +
   geom_hline(yintercept = 100, linetype = "dashed", colour = "grey70") +
   geom_line(aes(x = year, y = value, colour = name), linewidth = .9) +
  
