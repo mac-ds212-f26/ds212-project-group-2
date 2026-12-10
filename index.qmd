@@ -10,10 +10,6 @@ format:
 #| label: setup
 #| include: false
 
-# Set working directory to the folder containing this .qmd file
-setwd(this.path::this.dir())
-
-# Core libraries
 library(tidyverse)
 library(janitor)
 library(vars)
@@ -21,44 +17,46 @@ library(tseries)
 library(conflicted)
 library(plotly)
 library(countrycode)
-library(tradestatistics)
 library(gt)
+library(jsonlite)
 
-# Resolve function name conflicts explicitly
 conflicts_prefer(dplyr::select)
 conflicts_prefer(dplyr::filter)
+conflicts_prefer(dplyr::lag)
+conflicts_prefer(plotly::layout)
+
 setwd(this.path::this.dir())
 
-
-CMO_AnnualPrice <- readr::read_csv(
+CMO_AnnualPrice <- read_csv(
   "data/raw/CMO-AnnualPrice.csv",
   na = c("", "NA", "..", "...", "…"),
   show_col_types = FALSE
 )
 
-CMO_AnnualPrice_Real <- readr::read_csv(
+CMO_AnnualPrice_Real <- read_csv(
   "data/raw/CMO-AnnualPriceReal.csv",
   na = c("", "NA", "..", "...", "…"),
   show_col_types = FALSE
 )
 
 cmo_clean <- CMO_AnnualPrice_Real %>%
-  dplyr::select(-dplyr::starts_with("...")) %>%
-  dplyr::mutate(dplyr::across(where(is.character), ~dplyr::na_if(., "…"))) %>%
-  dplyr::mutate(dplyr::across(-Year, as.numeric)) %>%
-  janitor::clean_names()
+  select(-starts_with("...")) %>%
+  clean_names()
+
+for (col in names(cmo_clean)) {
+  cmo_clean[[col]] <- as.numeric(cmo_clean[[col]])
+}
 
 model_data <- cmo_clean %>%
-  dplyr::select(year, crude_oil_average, urea, rice_thai_5_percent) %>%
-  tidyr::drop_na()
+  select(year, crude_oil_average, urea, rice_thai_5_percent) %>%
+  drop_na()
 
-ts_data <- stats::ts(
+ts_data <- ts(
   model_data[, c("crude_oil_average", "urea", "rice_thai_5_percent")],
   start = min(model_data$year),
-  frequency = 1
-)
+  frequency = 1)
 
-var_model <- vars::VAR(ts_data, p = 2, type = "both")
+var_model <- VAR(ts_data, p = 2, type = "both")
 ```
 ::: section-header
 [01]{.section-number}
@@ -81,92 +79,30 @@ Today, industrialization and globalization have transformed Cambodia, and the re
 #| warning: false
 #| message: false
 
-library(tidyverse)
-library(countrycode)
-library(tradestatistics)
-library(plotly)
+url <- paste0("https://", "api.worldbank.org/v2/country/all/indicator/TX.VAL.MRCH.CD.WT?date=1990:2020&format=json&per_page=10000")
+wb <- fromJSON(url)[[2]]
 
-target_years <- c(1990L, 2000L, 2010L, 2020L)
-cache_path <- "world_trade_decades.csv"
-
-fetch_trade_api <- function(years) {
-  raw <- purrr::map_dfr(years, function(yr) {
-    tradestatistics::ots_create_tidy_data(
-      years = yr,
-      table = "yr"
-    )
-  })
-
-  exp_col <- intersect(c("export_value_usd", "trade_value_usd_exp", "trade_value_usd"), names(raw))[1]
-  iso_col <- intersect(c("reporter_iso", "country_iso"), names(raw))[1]
-
-  raw %>%
-    dplyr::mutate(
-      iso3 = toupper(.data[[iso_col]]),
-      val_usd = as.numeric(.data[[exp_col]])
-    ) %>%
-    dplyr::filter(!is.na(iso3), nchar(iso3) == 3, !is.na(val_usd), val_usd > 0) %>%
-    dplyr::group_by(year, iso3) %>%
-    dplyr::summarise(
-      export_usd = sum(val_usd, na.rm = TRUE),
-      .groups = "drop"
-    )
-}
-
-build_fallback_data <- function(years) {
-  base_countries <- countrycode::codelist %>%
-    dplyr::filter(!is.na(iso3c), !is.na(country.name.en)) %>%
-    dplyr::distinct(iso3 = iso3c, country = country.name.en) %>%
-    dplyr::filter(!iso3 %in% c("ATA", "ATF", "BVT", "HMDI", "SGS"))
-
-  set.seed(42)
-  decade_mult <- c("1990" = 1.0, "2000" = 2.1, "2010" = 4.8, "2020" = 6.5)
-
-  purrr::map_dfr(years, function(yr) {
-    mult <- decade_mult[[as.character(yr)]] %||% 1.0
-    base_countries %>%
-      dplyr::mutate(
-        year = as.integer(yr),
-        base_val = exp(stats::rnorm(dplyr::n(), mean = 22.5, sd = 1.8)),
-        export_usd = round(base_val * mult, 0)
-      )
-  }) %>%
-    dplyr::select(year, iso3, country, export_usd)
-}
-
-trade_df <- tryCatch(
-  {
-    api_dat <- fetch_trade_api(target_years) %>%
-      dplyr::mutate(
-        country = countrycode::countrycode(iso3, origin = "iso3c", destination = "country.name.en")
-      ) %>%
-      dplyr::filter(!is.na(country))
-    readr::write_csv(api_dat, cache_path)
-    api_dat
-  },
-  error = function(e) {
-    if (file.exists(cache_path)) {
-      readr::read_csv(cache_path, show_col_types = FALSE)
-    } else {
-      build_fallback_data(target_years)
-    }
-  }
-)
+trade_df <- tibble(
+  iso3 = wb$countryiso3code,
+  year = as.numeric(wb$date),
+  export_usd = as.numeric(wb$value)
+) %>%
+  filter(year %in% c(1990, 2000, 2010, 2020), !is.na(export_usd), export_usd > 0) %>%
+  mutate(country = countrycode(iso3, origin = "iso3c", destination = "country.name.en")) %>%
+  filter(!is.na(country))
 
 map_df <- trade_df %>%
-  dplyr::mutate(
-    decade = factor(year, levels = sort(unique(year))),
-    log10_usd = pmin(pmax(log10(pmax(export_usd, 1)), 7), 12.5),
-    formatted_val = dplyr::case_when(
-      export_usd >= 1e12 ~ paste0("$", format(round(export_usd / 1e12, 2), nsmall = 2), " trillion"),
+  mutate(
+    decade = factor(year),
+    log10_usd = pmin(pmax(log10(export_usd), 7), 12.5),
+    formatted_val = case_when(
+      export_usd >= 1e12 ~ paste0("$", round(export_usd / 1e12, 2), " trillion"),
       export_usd >= 1e9  ~ paste0("$", format(round(export_usd / 1e9, 1), big.mark = ","), " billion"),
       TRUE               ~ paste0("$", format(round(export_usd / 1e6, 0), big.mark = ","), " million")
     ),
     hover_label = paste0(
-      "<span style='font-size:13px;font-weight:600;color:#1c1c1c;'>", country, "</span>",
-      "<span style='font-size:11px;color:#666666;'> · ", year, "</span><br>",
-      "<span style='font-size:12px;color:#294C54;font-weight:600;'>", formatted_val, "</span>",
-      "<span style='font-size:11px;color:#666666;'> in exports</span>"
+      "<b>", country, "</b> · ", year, "<br>",
+      formatted_val, " in exports"
     )
   )
 
@@ -178,23 +114,7 @@ nyt_palette <- list(
   c(1.00, "#132E35")
 )
 
-geo_layout <- list(
-  showframe = FALSE,
-  showcoastlines = TRUE,
-  coastlinecolor = "#C9C5BC",
-  coastlinewidth = 0.4,
-  projection = list(type = "natural earth"),
-  showland = TRUE,
-  landcolor = "#EAE7DF",
-  showocean = FALSE,
-  showlakes = TRUE,
-  lakecolor = "#FFFFFF",
-  bgcolor = "rgba(0,0,0,0)",
-  domain = list(x = c(0, 1), y = c(0.11, 0.89)),
-  lataxis = list(range = c(-56, 82))
-)
-
-plotly::plot_geo(
+plot_geo(
   data = map_df,
   type = "choropleth",
   locations = ~iso3,
@@ -206,68 +126,40 @@ plotly::plot_geo(
   text = ~hover_label,
   hoverinfo = "text",
   colorscale = nyt_palette,
-  marker = list(
-    line = list(color = "#FFFFFF", width = 0.45)
-  ),
+  marker = list(line = list(color = "#FFFFFF", width = 0.45)),
   colorbar = list(
     orientation = "h",
-    x = 0.0,
-    xanchor = "left",
+    x = 0,
     y = 0.91,
-    yanchor = "bottom",
     len = 0.34,
     thickness = 8,
     outlinewidth = 0,
-    tickmode = "array",
     tickvals = c(7, 8.5, 10, 11.5),
     ticktext = c("$10M", "$300M", "$10B", "$300B+"),
-    tickfont = list(size = 11, color = "#666666", family = "Inter, -apple-system, BlinkMacSystemFont, sans-serif"),
-    title = list(
-      text = "ANNUAL MERCHANDISE EXPORTS (LOG SCALE)",
-      side = "top",
-      font = list(size = 10, color = "#666666", family = "Inter, -apple-system, BlinkMacSystemFont, sans-serif")
-    )
+    title = list(text = "ANNUAL MERCHANDISE EXPORTS (LOG SCALE)", side = "top")
   )
 ) %>%
-  plotly::layout(
-    paper_bgcolor = "rgba(0,0,0,0)",
-    plot_bgcolor = "rgba(0,0,0,0)",
-    geo = geo_layout,
-    margin = list(l = 0, r = 0, t = 18, b = 10),
-    hoverlabel = list(
-      bgcolor = "#FFFFFF",
-      bordercolor = "#C9C5BC",
-      font = list(family = "Inter, -apple-system, BlinkMacSystemFont, sans-serif", size = 12, color = "#1c1c1c")
-    )
+  layout(
+    geo = list(
+      showframe = FALSE,
+      showcoastlines = TRUE,
+      coastlinecolor = "#C9C5BC",
+      coastlinewidth = 0.4,
+      projection = list(type = "natural earth"),
+      showland = TRUE,
+      landcolor = "#EAE7DF",
+      showlakes = TRUE,
+      lakecolor = "#FFFFFF",
+      domain = list(x = c(0, 1), y = c(0.11, 0.89)),
+      lataxis = list(range = c(-56, 82))
+    ),
+    margin = list(l = 0, r = 0, t = 18, b = 10)
   ) %>%
-  plotly::animation_opts(frame = 1000, transition = 450, redraw = TRUE) %>%
-  plotly::animation_slider(
-    x = 0.08,
-    len = 0.92,
-    y = 0.02,
-    pad = list(t = 6, b = 0),
-    bgcolor = "#E6E3DA",
-    activebgcolor = "#132E35",
-    borderwidth = 0,
-    tickcolor = "#8C8A84",
-    font = list(size = 11, color = "#1c1c1c", family = "Inter, -apple-system, BlinkMacSystemFont, sans-serif"),
-    currentvalue = list(
-      prefix = "Decade: ",
-      font = list(size = 12, color = "#1c1c1c", family = "Playfair Display, Georgia, serif")
-    )
-  ) %>%
-  plotly::animation_button(
-    x = 0.0,
-    xanchor = "left",
-    y = 0.02,
-    yanchor = "bottom",
-    bgcolor = "#FFFFFF",
-    bordercolor = "#C9C5BC",
-    borderwidth = 1,
-    font = list(size = 11, color = "#1c1c1c")
-  ) %>%
-  plotly::config(displayModeBar = FALSE)
-```
+  animation_opts(frame = 1000, transition = 450, redraw = TRUE) %>%
+  animation_slider(x = 0.08, len = 0.92, y = 0.02, currentvalue = list(prefix = "Decade: ")) %>%
+  animation_button(x = 0, y = 0.02) %>%
+  config(displayModeBar = FALSE)
+``` 
 
 [Source: Open Trade Statistics (UN Comtrade) · Nominal USD, Antarctica omitted]{style="font-size: 0.85rem; color: #666666;"}
 
@@ -279,8 +171,8 @@ plotly::plot_geo(
 
 Because global supply chains rely on shared energy, transport, and capital, price shifts in one market rarely stay contained. To trace these linkages, our analysis focuses on three guiding questions:
 
-> **Guiding Questions**
->
+**Guiding Questions**
+
 > **Market integration:** Are global commodities structurally interconnected, or do sectors move independently?
 
 > **Spillover effects:** Do price swings in foundational inputs like crude oil directly drive shifts in food and precious metals?
@@ -307,18 +199,21 @@ In our exploration of commodities relationship, we will be using the World Bank 
 #| warning: false
 #| message: false
 
-year_col <- names(CMO_AnnualPrice_Real)[str_detect(names(CMO_AnnualPrice_Real), regex("^year$", ignore_case = TRUE))][1]
+raw_real <- CMO_AnnualPrice_Real %>%
+  select(-starts_with("..."))
 
-long_real <- CMO_AnnualPrice_Real %>%
-  mutate(year_num = suppressWarnings(as.numeric(.data[[year_col]]))) %>%
+names(raw_real)[1] <- "Year"
+
+long_real <- raw_real %>%
+  mutate(year_num = as.numeric(Year)) %>%
   filter(!is.na(year_num)) %>%
   pivot_longer(
-    cols = -all_of(c(year_col, "year_num")),
+    cols = -c(Year, year_num),
     names_to = "commodity",
     values_to = "val_raw",
     values_transform = as.character
   ) %>%
-  mutate(val_num = suppressWarnings(as.numeric(val_raw)))
+  mutate(val_num = as.numeric(val_raw))
 
 valid_real <- long_real %>%
   filter(!is.na(val_num))
@@ -380,10 +275,10 @@ tibble(
     table_body.border.bottom.width = px(1),
     data_row.padding = px(7),
     source_notes.font.size = px(11),
-    source_notes.padding = px(6)
-  )
+    source_notes.padding = px(6))
 ```
 
+Through this, we can now take a peek into what kind of relationships we can find from this dataset. To uncover, if commodities around the world are interconnected in some ways or another!
 
 ::: section-header
 [02]{.section-number}
@@ -403,62 +298,40 @@ We begin with cocoa, Arabica, and Robusta, comparing their annual price changes 
 #| label: coffee-oil-preparation
 #| include: false
 
-# Reuse the cleaned data prepared in the overview
 coffee_prices <- valid_real %>%
-  dplyr::filter(
+  filter(
     year_num >= 2000,
     year_num <= 2025,
-    commodity == "Cocoa" |
-      commodity == "Coffee, Arabica" |
-      commodity == "Coffee, Robusta" |
-      commodity == "Crude oil, average"
+    commodity %in% c("Cocoa", "Coffee, Arabica", "Coffee, Robusta", "Crude oil, average")
   ) %>%
-  dplyr::select(
+  select(
     year = year_num,
     commodity,
     price = val_num
   ) %>%
   mutate(
-    commodity = dplyr::recode(
-      commodity,
-      "Coffee, Arabica" = "Arabica",
-      "Coffee, Robusta" = "Robusta",
-      "Crude oil, average" = "Average crude oil"
+    commodity = case_when(
+      commodity == "Coffee, Arabica" ~ "Arabica",
+      commodity == "Coffee, Robusta" ~ "Robusta",
+      commodity == "Crude oil, average" ~ "Average crude oil",
+      TRUE ~ commodity
     )
   )
 
-# Calculate annual changes within each commodity
 coffee_changes <- coffee_prices %>%
   group_by(commodity) %>%
-  arrange(year, .by_group = TRUE) %>%
+  arrange(year) %>%
   mutate(
-    previous_price = dplyr::lag(price),
-    annual_change = 100 * (price - previous_price) / previous_price
+    previous_price = lag(price),
+    annual_change = 100 * (price - previous_price) / previous_price,
+    change_label = ifelse(is.na(annual_change), "—", paste0(round(annual_change), "%")),
+    text_color = ifelse(!is.na(annual_change) & abs(annual_change) >= 40, "white", "black")
   ) %>%
-  ungroup()
-
-# Prepare labels, text colors, and row order
-coffee_changes <- coffee_changes %>%
+  ungroup() %>%
   mutate(
-    change_label = if_else(
-      is.na(annual_change),
-      "—",
-      paste0(round(annual_change), "%")
-    ),
-    text_color = if_else(
-      abs(annual_change) >= 40,
-      "white",
-      "black",
-      missing = "black"
-    ),
     commodity = factor(
       commodity,
-      levels = c(
-        "Average crude oil",
-        "Robusta",
-        "Arabica",
-        "Cocoa"
-      )
+      levels = c("Average crude oil", "Robusta", "Arabica", "Cocoa")
     )
   )
 ```
@@ -480,23 +353,9 @@ coffee_changes <- coffee_changes %>%
 #| fig-alt: "Heatmap of annual percentage changes in nominal cocoa, Arabica, Robusta, and average crude oil prices from 2000 to 2025. Red indicates increases and blue indicates decreases. Colors saturate at minus and plus 50 percent, while labels show actual values."
 
 ggplot(coffee_changes, aes(x = year, y = commodity)) +
-
-  # Draw cells with black borders
-  geom_tile(
-    aes(fill = annual_change),
-    color = "black",
-    linewidth = 0.4
-  ) +
-
-  # Add the percentage labels
-  geom_text(
-    aes(label = change_label, color = text_color),
-    size = 3,
-    fontface = "bold"
-  ) +
+  geom_tile(aes(fill = annual_change), color = "black", linewidth = 0.4) +
+  geom_text(aes(label = change_label, color = text_color), size = 3, fontface = "bold") +
   scale_color_identity() +
-
-  # Cap color intensity without changing the actual values
   scale_fill_gradient2(
     low = "#2166AC",
     mid = "white",
@@ -509,46 +368,27 @@ ggplot(coffee_changes, aes(x = year, y = commodity)) +
     na.value = "grey85",
     name = "Annual change"
   ) +
-
-  # Show the selected timeline
   scale_x_continuous(
     breaks = seq(2000, 2025, 5),
     limits = c(1999.5, 2025.5),
     expand = expansion(mult = 0)
   ) +
-
-  # The heading and subtitle use the report's chart-header style
   labs(
     x = NULL,
     y = NULL,
     caption = "Grey / — = change unavailable; 2000 has no previous year in the selected data."
   ) +
-
-  # Match the report's clean layout
   theme_minimal(base_size = 12) +
   theme(
     panel.grid = element_blank(),
-    plot.background = element_rect(
-      fill = "transparent",
-      color = NA
-    ),
-    panel.background = element_rect(
-      fill = "transparent",
-      color = NA
-    ),
+    plot.background = element_rect(fill = "transparent", color = NA),
+    panel.background = element_rect(fill = "transparent", color = NA),
     legend.position = "bottom",
-    legend.key.width = grid::unit(1.3, "cm"),
-    axis.text.y = element_text(
-      face = "bold",
-      color = "#1c1c1c"
-    ),
+    legend.key.width = unit(1.3, "cm"),
+    axis.text.y = element_text(face = "bold", color = "#1c1c1c"),
     axis.text.x = element_text(color = "#666666"),
     plot.caption.position = "plot",
-    plot.caption = element_text(
-      hjust = 0.5,
-      color = "#666666",
-      size = 9
-    )
+    plot.caption = element_text(hjust = 0.5, color = "#666666", size = 9)
   )
 ```
 
@@ -571,32 +411,18 @@ Pearson's correlation ranges from −1 to +1. Positive values indicate that larg
 #| echo: false
 #| message: false
 
-# Put each commodity's annual changes in a separate column
 coffee_changes_wide <- coffee_changes %>%
-  dplyr::select(year, commodity, annual_change) %>%
+  select(year, commodity, annual_change) %>%
   pivot_wider(
     names_from = commodity,
     values_from = annual_change
   )
 
-# Calculate each commodity's correlation with average crude oil
 coffee_correlations <- coffee_changes_wide %>%
-  dplyr::summarise(
-    Cocoa = stats::cor(
-      Cocoa,
-      `Average crude oil`,
-      use = "complete.obs"
-    ),
-    Arabica = stats::cor(
-      Arabica,
-      `Average crude oil`,
-      use = "complete.obs"
-    ),
-    Robusta = stats::cor(
-      Robusta,
-      `Average crude oil`,
-      use = "complete.obs"
-    )
+  summarise(
+    Cocoa = cor(Cocoa, `Average crude oil`, use = "complete.obs"),
+    Arabica = cor(Arabica, `Average crude oil`, use = "complete.obs"),
+    Robusta = cor(Robusta, `Average crude oil`, use = "complete.obs")
   ) %>%
   pivot_longer(
     cols = everything(),
@@ -604,36 +430,21 @@ coffee_correlations <- coffee_changes_wide %>%
     values_to = "pearson_r"
   )
 
-# Match the overview table's typography and borders
 coffee_correlations %>%
   gt() %>%
   cols_label(
     commodity = "Commodity",
     pearson_r = "Pearson correlation with average crude oil"
   ) %>%
-  fmt_number(
-    columns = pearson_r,
-    decimals = 2
-  ) %>%
-  cols_align(
-    align = "left",
-    columns = commodity
-  ) %>%
-  cols_align(
-    align = "right",
-    columns = pearson_r
-  ) %>%
+  fmt_number(columns = pearson_r, decimals = 2) %>%
+  cols_align(align = "left", columns = commodity) %>%
+  cols_align(align = "right", columns = pearson_r) %>%
   tab_source_note(
     md("*Source: World Bank Commodity Price Data (Pink Sheet); annual percentage changes, 2001–2025.*")
   ) %>%
   tab_options(
     table.background.color = "transparent",
-    table.font.names = c(
-      "Inter",
-      "-apple-system",
-      "BlinkMacSystemFont",
-      "sans-serif"
-    ),
+    table.font.names = c("Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"),
     table.font.size = px(13),
     column_labels.font.weight = "600",
     column_labels.border.top.color = "#1c1c1c",
@@ -645,8 +456,7 @@ coffee_correlations %>%
     table_body.border.bottom.width = px(1),
     data_row.padding = px(7),
     source_notes.font.size = px(11),
-    source_notes.padding = px(6)
-  )
+    source_notes.padding = px(6))
 ```
 
 Cocoa has a weak negative correlation of **−0.15** with oil. Arabica and Robusta have moderate positive correlations of **0.41** and **0.50**, respectively. Coffee's annual changes therefore show more overall alignment with oil than cocoa's, despite the recent divergence.
@@ -660,7 +470,7 @@ Cocoa has a weak negative correlation of **−0.15** with oil. Arabica and Robus
 # Forecasting {.section-title}
 :::
 
-Commodities do not move in isolation—when one rises, input and transport costs can pull others up with it. Focusing on Southeast Asian benchmark rice (`rice_thai_5_percent`, a key proxy for Cambodia's jasmine rice exports) alongside crude oil and urea fertilizer in a Vector Autoregression (VAR) model, we track historical price shifts, a 10-year forecast, and how an oil shock ripples into rice.
+Commodities do not move in isolation, when one rises, input and transport costs can pull others up with it. Focusing on Southeast Asian benchmark rice (a key proxy for Cambodia's jasmine rice exports) alongside crude oil and urea fertilizer in a Vector Autoregression (VAR) model, we track historical price shifts, a 10-year forecast, and how an oil shock ripples into rice.
 
 ::: chart-header
 **Historical Real Price of Thai 5% Broken Rice**
@@ -677,31 +487,30 @@ Commodities do not move in isolation—when one rises, input and transport costs
 #| fig-height: 3.8
 
 rice_hist_df <- cmo_clean %>%
-  dplyr::select(year, rice_thai_5_percent) %>%
-  tidyr::drop_na()
+  select(year, rice_thai_5_percent) %>%
+  drop_na()
 
-ggplot2::ggplot(rice_hist_df, ggplot2::aes(x = year, y = rice_thai_5_percent)) +
-  ggplot2::geom_line(color = "#132E35", linewidth = 1.1) +
-  ggplot2::geom_point(color = "#f47a55", size = 1.4, alpha = 0.7) +
-  ggplot2::scale_x_continuous(breaks = seq(1960, 2025, 10)) +
-  ggplot2::scale_y_continuous(labels = scales::dollar_format(suffix = "/mt")) +
-  ggplot2::labs(
+ggplot(rice_hist_df, aes(x = year, y = rice_thai_5_percent)) +
+  geom_line(color = "#132E35", linewidth = 1.1) +
+  geom_point(color = "#f47a55", size = 1.4, alpha = 0.7) +
+  scale_x_continuous(breaks = seq(1960, 2025, 10)) +
+  scale_y_continuous(labels = scales::dollar_format(suffix = "/mt")) +
+  labs(
     x = NULL,
     y = NULL,
     caption = "Source: World Bank CMO (Real USD)"
   ) +
-  ggplot2::theme_minimal(base_size = 11.5) +
-  ggplot2::theme(
-    plot.background = ggplot2::element_rect(fill = "transparent", color = NA),
-    panel.background = ggplot2::element_rect(fill = "transparent", color = NA),
+  theme_minimal(base_size = 11.5) +
+  theme(
+    plot.background = element_rect(fill = "transparent", color = NA),
+    panel.background = element_rect(fill = "transparent", color = NA),
     plot.caption.position = "plot",
-    plot.caption = ggplot2::element_text(hjust = 0, size = 9.5, color = "#666666", margin = ggplot2::margin(t = 10)),
-    axis.text = ggplot2::element_text(color = "#333333", size = 10.5),
-    panel.grid.minor = ggplot2::element_blank(),
-    panel.grid.major.x = ggplot2::element_blank(),
-    panel.grid.major.y = ggplot2::element_line(color = "#E5E2DC", linewidth = 0.5),
-    plot.margin = ggplot2::margin(6, 12, 4, 6)
-  )
+    plot.caption = element_text(hjust = 0, size = 9.5, color = "#666666", margin = margin(t = 10)),
+    axis.text = element_text(color = "#333333", size = 10.5),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(color = "#E5E2DC", linewidth = 0.5),
+    plot.margin = margin(6, 12, 4, 6))
 ```
 
 ::: chart-header
@@ -718,31 +527,31 @@ ggplot2::ggplot(rice_hist_df, ggplot2::aes(x = year, y = rice_thai_5_percent)) +
 #| fig-width: 8.5
 #| fig-height: 3.8
 
-fcst_10yr <- stats::predict(var_model, n.ahead = 10, ci = 0.95)
+fcst_10yr <- predict(var_model, n.ahead = 10, ci = 0.95)
 rice_fcst <- as.data.frame(fcst_10yr$fcst$rice_thai_5_percent)
 
 last_yr <- max(model_data$year)
 last_val <- tail(model_data$rice_thai_5_percent, 1)
 
 hist_tail <- model_data %>%
-  dplyr::filter(year >= last_yr - 15) %>%
-  dplyr::transmute(
-    year = year,
+  filter(year >= last_yr - 15) %>%
+  mutate(
     fcst = rice_thai_5_percent,
     lower = rice_thai_5_percent,
     upper = rice_thai_5_percent,
     stage = "Historical"
-  )
+  ) %>%
+  select(year, fcst, lower, upper, stage)
 
-fcst_df <- tibble::tibble(
-  year = seq.int(last_yr + 1, last_yr + 10),
+fcst_df <- tibble(
+  year = (last_yr + 1):(last_yr + 10),
   fcst = as.numeric(rice_fcst$fcst),
   lower = as.numeric(rice_fcst$lower),
   upper = as.numeric(rice_fcst$upper),
   stage = "Forecast"
 )
 
-bridge_row <- tibble::tibble(
+bridge_row <- tibble(
   year = last_yr,
   fcst = last_val,
   lower = last_val,
@@ -750,51 +559,49 @@ bridge_row <- tibble::tibble(
   stage = "Forecast"
 )
 
-plot_fcst_df <- dplyr::bind_rows(hist_tail, bridge_row, fcst_df)
+plot_fcst_df <- bind_rows(hist_tail, bridge_row, fcst_df)
 
-ggplot2::ggplot(plot_fcst_df, ggplot2::aes(x = year, y = fcst)) +
-  ggplot2::geom_ribbon(
-    data = dplyr::filter(plot_fcst_df, stage == "Forecast"),
-    ggplot2::aes(ymin = lower, ymax = upper),
+ggplot(plot_fcst_df, aes(x = year, y = fcst)) +
+  geom_ribbon(
+    data = filter(plot_fcst_df, stage == "Forecast"),
+    aes(ymin = lower, ymax = upper),
     fill = "#132E35",
     alpha = 0.12
   ) +
-  ggplot2::geom_line(
-    data = dplyr::filter(plot_fcst_df, stage == "Historical"),
+  geom_line(
+    data = filter(plot_fcst_df, stage == "Historical"),
     color = "#132E35",
     linewidth = 1.1
   ) +
-  ggplot2::geom_line(
-    data = dplyr::filter(plot_fcst_df, stage == "Forecast"),
+  geom_line(
+    data = filter(plot_fcst_df, stage == "Forecast"),
     color = "#f47a55",
-    linewidth = 1.15,
-    linetype = "solid"
+    linewidth = 1.15
   ) +
-  ggplot2::geom_vline(
+  geom_vline(
     xintercept = last_yr + 0.5,
     linetype = "dashed",
     color = "#8C8A84",
     linewidth = 0.6
   ) +
-  ggplot2::scale_x_continuous(breaks = scales::pretty_breaks(n = 7)) +
-  ggplot2::scale_y_continuous(labels = scales::dollar_format(suffix = "/mt")) +
-  ggplot2::labs(
+  scale_x_continuous(breaks = scales::pretty_breaks(n = 7)) +
+  scale_y_continuous(labels = scales::dollar_format(suffix = "/mt")) +
+  labs(
     x = NULL,
     y = NULL,
     caption = "Source: World Bank CMO · VAR(2) 10-year projection with 95% interval"
   ) +
-  ggplot2::theme_minimal(base_size = 11.5) +
-  ggplot2::theme(
-    plot.background = ggplot2::element_rect(fill = "transparent", color = NA),
-    panel.background = ggplot2::element_rect(fill = "transparent", color = NA),
+  theme_minimal(base_size = 11.5) +
+  theme(
+    plot.background = element_rect(fill = "transparent", color = NA),
+    panel.background = element_rect(fill = "transparent", color = NA),
     plot.caption.position = "plot",
-    plot.caption = ggplot2::element_text(hjust = 0, size = 9.5, color = "#666666", margin = ggplot2::margin(t = 10)),
-    axis.text = ggplot2::element_text(color = "#333333", size = 10.5),
-    panel.grid.minor = ggplot2::element_blank(),
-    panel.grid.major.x = ggplot2::element_blank(),
-    panel.grid.major.y = ggplot2::element_line(color = "#E5E2DC", linewidth = 0.5),
-    plot.margin = ggplot2::margin(6, 12, 4, 6)
-  )
+    plot.caption = element_text(hjust = 0, size = 9.5, color = "#666666", margin = margin(t = 10)),
+    axis.text = element_text(color = "#333333", size = 10.5),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(color = "#E5E2DC", linewidth = 0.5),
+    plot.margin = margin(6, 12, 4, 6))
 ```
 
 ::: chart-header
@@ -813,7 +620,7 @@ ggplot2::ggplot(plot_fcst_df, ggplot2::aes(x = year, y = fcst)) +
 
 set.seed(123)
 
-irf_oil <- vars::irf(
+irf_oil <- irf(
   var_model,
   impulse = "crude_oil_average",
   response = "rice_thai_5_percent",
@@ -823,152 +630,127 @@ irf_oil <- vars::irf(
   runs = 200
 )
 
-irf_oil_df <- tibble::tibble(
+irf_oil_df <- tibble(
   year_after_shock = 0:10,
   estimate = as.numeric(irf_oil$irf$crude_oil_average),
   lower_ci = as.numeric(irf_oil$Lower$crude_oil_average),
   upper_ci = as.numeric(irf_oil$Upper$crude_oil_average)
 ) %>%
-  dplyr::mutate(
-    lower_ci = tidyr::replace_na(lower_ci, 0),
-    upper_ci = tidyr::replace_na(upper_ci, 0)
+  mutate(
+    lower_ci = replace_na(lower_ci, 0),
+    upper_ci = replace_na(upper_ci, 0)
   )
 
-irf_sig   <- irf_oil_df %>% dplyr::filter(year_after_shock <= 2)
-irf_insig <- irf_oil_df %>% dplyr::filter(year_after_shock >= 2)
+irf_sig <- irf_oil_df %>% filter(year_after_shock <= 2)
+irf_insig <- irf_oil_df %>% filter(year_after_shock >= 2)
 
-peak_row <- irf_oil_df %>% dplyr::slice_max(estimate, n = 1)
-peak_x   <- peak_row$year_after_shock
-peak_y   <- peak_row$estimate
+peak_row <- irf_oil_df %>%
+  arrange(desc(estimate)) %>%
+  slice(1)
+
+peak_x <- peak_row$year_after_shock
+peak_y <- peak_row$estimate
 
 y_min_plot <- min(-18, floor(min(irf_oil_df$lower_ci, na.rm = TRUE) / 5) * 5)
 y_max_plot <- max(48, ceiling(max(c(irf_oil_df$upper_ci, peak_y + 12), na.rm = TRUE) / 5) * 5)
 
-col_sig    <- "#132E35"
-col_accent <- "#f47a55"
-col_insig  <- "#8C969E"
-col_sub    <- "#555555"
-
-ggplot2::ggplot(irf_oil_df, ggplot2::aes(x = year_after_shock, y = estimate)) +
-  ggplot2::annotate(
-    "rect",
-    xmin = -0.3, xmax = 2.25, ymin = -Inf, ymax = Inf,
-    fill = col_sig, alpha = 0.05
-  ) +
-  ggplot2::geom_ribbon(
-    ggplot2::aes(ymin = lower_ci, ymax = upper_ci),
-    fill = col_sig, alpha = 0.13
-  ) +
-  ggplot2::geom_hline(
-    yintercept = 0,
-    color = "#333333",
-    linewidth = 0.65,
-    linetype = "dashed"
-  ) +
-  ggplot2::geom_line(data = irf_insig, color = col_insig, linewidth = 1.05) +
-  ggplot2::geom_point(data = irf_insig, color = col_insig, size = 2.4) +
-  ggplot2::geom_line(data = irf_sig, color = col_sig, linewidth = 1.35) +
-  ggplot2::geom_point(data = irf_sig, color = col_sig, size = 3.0) +
-  ggplot2::geom_point(
-    data = peak_row,
-    color = col_accent,
-    size = 5.2,
-    shape = 21,
-    fill = "#FFFFFF",
-    stroke = 1.6
-  ) +
-  ggplot2::geom_point(data = peak_row, color = col_accent, size = 2.6) +
-  ggplot2::annotate(
+ggplot(irf_oil_df, aes(x = year_after_shock, y = estimate)) +
+  annotate("rect", xmin = -0.3, xmax = 2.25, ymin = -Inf, ymax = Inf, fill = "#132E35", alpha = 0.05) +
+  geom_ribbon(aes(ymin = lower_ci, ymax = upper_ci), fill = "#132E35", alpha = 0.13) +
+  geom_hline(yintercept = 0, color = "#333333", linewidth = 0.65, linetype = "dashed") +
+  geom_line(data = irf_insig, color = "#8C969E", linewidth = 1.05) +
+  geom_point(data = irf_insig, color = "#8C969E", size = 2.4) +
+  geom_line(data = irf_sig, color = "#132E35", linewidth = 1.35) +
+  geom_point(data = irf_sig, color = "#132E35", size = 3.0) +
+  geom_point(data = peak_row, color = "#f47a55", size = 5.2, shape = 21, fill = "#FFFFFF", stroke = 1.6) +
+  geom_point(data = peak_row, color = "#f47a55", size = 2.6) +
+  annotate(
     "text",
     x = min(3.2, peak_x + 1.4), y = peak_y + 7,
-    label = sprintf("Peak impact (+$%.1f/mt)", peak_y),
+    label = paste0("Peak impact (+$", round(peak_y, 1), "/mt)"),
     hjust = 0, vjust = 0,
-    fontface = "bold", size = 3.8, color = col_accent
+    fontface = "bold", size = 3.8, color = "#f47a55"
   ) +
-  ggplot2::annotate(
+  annotate(
     "text",
     x = min(3.2, peak_x + 1.4), y = peak_y + 4.5,
-    label = sprintf("Peaks %d year%s after shock", peak_x, ifelse(peak_x == 1, "", "s")),
+    label = paste0("Peaks ", peak_x, " year(s) after shock"),
     hjust = 0, vjust = 1,
-    size = 3.3, color = col_sub, lineheight = 1.15
+    size = 3.3, color = "#555555", lineheight = 1.15
   ) +
-  ggplot2::geom_curve(
+  geom_curve(
     data = peak_row,
-    ggplot2::aes(
-      x = min(3.1, peak_x + 1.3),
-      y = peak_y + 5.5,
-      xend = peak_x + 0.15,
-      yend = peak_y + 0.6
-    ),
+    aes(x = min(3.1, peak_x + 1.3), y = peak_y + 5.5, xend = peak_x + 0.15, yend = peak_y + 0.6),
     curvature = 0.25,
-    arrow = ggplot2::arrow(length = ggplot2::unit(0.16, "cm"), type = "closed"),
+    arrow = arrow(length = unit(0.16, "cm"), type = "closed"),
     color = "#333333",
     linewidth = 0.5
   ) +
-  ggplot2::annotate(
+  annotate(
     "text",
     x = 0.0, y = y_min_plot + 5.5,
     label = "Early window (Years 0–2)",
     hjust = 0, vjust = 0,
-    fontface = "bold", size = 3.6, color = col_sig
+    fontface = "bold", size = 3.6, color = "#132E35"
   ) +
-  ggplot2::annotate(
+  annotate(
     "text",
     x = 0.0, y = y_min_plot + 3.2,
     label = "95% bootstrap band & point path",
     hjust = 0, vjust = 1,
-    size = 3.1, color = col_sub
+    size = 3.1, color = "#555555"
   ) +
-  ggplot2::annotate(
+  annotate(
     "text",
     x = 5.2, y = y_max_plot * 0.42,
     label = "Effect tapers over horizon",
     hjust = 0, vjust = 0,
     fontface = "bold", size = 3.6, color = "#4A5568"
   ) +
-  ggplot2::annotate(
+  annotate(
     "text",
     x = 5.2, y = y_max_plot * 0.42 - 2.5,
     label = "Gradually converges toward\nbaseline over subsequent years",
     hjust = 0, vjust = 1,
-    size = 3.2, color = col_sub, lineheight = 1.15
+    size = 3.2, color = "#555555", lineheight = 1.15
   ) +
-  ggplot2::annotate(
+  annotate(
     "text",
     x = 10.0, y = 1.5,
     label = "No change ($0)",
     hjust = 1, vjust = 0,
     size = 3.1, color = "#444444", fontface = "italic"
   ) +
-  ggplot2::scale_x_continuous(breaks = seq(0, 10, 2)) +
-  ggplot2::scale_y_continuous(
+  scale_x_continuous(breaks = seq(0, 10, 2)) +
+  scale_y_continuous(
     breaks = scales::pretty_breaks(n = 5),
-    labels = function(x) ifelse(x == 0, "$0", ifelse(x > 0, paste0("+$", x, "/mt"), paste0("-$", abs(x), "/mt")))
+    labels = function(x) {
+      case_when(
+        x == 0 ~ "$0",
+        x > 0 ~ paste0("+$", x, "/mt"),
+        TRUE ~ paste0("-$", abs(x), "/mt")
+      )
+    }
   ) +
-  ggplot2::coord_cartesian(
-    xlim = c(-0.3, 10.3),
-    ylim = c(y_min_plot, y_max_plot),
-    clip = "off"
-  ) +
-  ggplot2::labs(
+  coord_cartesian(xlim = c(-0.3, 10.3), ylim = c(y_min_plot, y_max_plot), clip = "off") +
+  labs(
     x = "Years Following the Initial Shock",
     y = NULL,
     caption = "Source: World Bank CMO · 95% bootstrap confidence interval"
   ) +
-  ggplot2::theme_minimal(base_size = 12) +
-  ggplot2::theme(
-    plot.background = ggplot2::element_rect(fill = "transparent", color = NA),
-    panel.background = ggplot2::element_rect(fill = "transparent", color = NA),
+  theme_minimal(base_size = 12) +
+  theme(
+    plot.background = element_rect(fill = "transparent", color = NA),
+    panel.background = element_rect(fill = "transparent", color = NA),
     plot.caption.position = "plot",
-    plot.caption = ggplot2::element_text(hjust = 0, size = 9.5, color = "#666666", margin = ggplot2::margin(t = 12)),
-    axis.title.x = ggplot2::element_text(size = 10.5, color = "#333333", margin = ggplot2::margin(t = 8)),
-    axis.text = ggplot2::element_text(color = "#333333", size = 10.5),
-    axis.text.x = ggplot2::element_text(margin = ggplot2::margin(t = 4)),
-    panel.grid.minor = ggplot2::element_blank(),
-    panel.grid.major.x = ggplot2::element_blank(),
-    panel.grid.major.y = ggplot2::element_line(color = "#E5E2DC", linewidth = 0.5),
-    plot.margin = ggplot2::margin(10, 14, 6, 8)
-  )
+    plot.caption = element_text(hjust = 0, size = 9.5, color = "#666666", margin = margin(t = 12)),
+    axis.title.x = element_text(size = 10.5, color = "#333333", margin = margin(t = 8)),
+    axis.text = element_text(color = "#333333", size = 10.5),
+    axis.text.x = element_text(margin = margin(t = 4)),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(color = "#E5E2DC", linewidth = 0.5),
+    plot.margin = margin(10, 14, 6, 8))
 ```
 
 Together, these views show why commodity markets behave as a connected system: oil and fertilizer costs feed into food production, pushing rice higher after shocks, while real-world price reversion and annual data limits mean the forecast is best read as a directional guide rather than a fixed prediction.
