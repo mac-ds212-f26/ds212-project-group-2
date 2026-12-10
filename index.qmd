@@ -388,8 +388,7 @@ ggplot(coffee_changes, aes(x = year, y = commodity)) +
     axis.text.y = element_text(face = "bold", color = "#1c1c1c"),
     axis.text.x = element_text(color = "#666666"),
     plot.caption.position = "plot",
-    plot.caption = element_text(hjust = 0.5, color = "#666666", size = 9)
-  )
+    plot.caption = element_text(hjust = 0.5, color = "#666666", size = 9))
 ```
 
 [Source: World Bank Commodity Price Data (Pink Sheet) · Nominal prices · Colors saturate at ±50%; labels retain actual values.]{style="font-size: 0.85rem; color: #666666;"}
@@ -415,8 +414,7 @@ coffee_changes_wide <- coffee_changes %>%
   select(year, commodity, annual_change) %>%
   pivot_wider(
     names_from = commodity,
-    values_from = annual_change
-  )
+    values_from = annual_change)
 
 coffee_correlations <- coffee_changes_wide %>%
   summarise(
@@ -427,8 +425,7 @@ coffee_correlations <- coffee_changes_wide %>%
   pivot_longer(
     cols = everything(),
     names_to = "commodity",
-    values_to = "pearson_r"
-  )
+    values_to = "pearson_r")
 
 coffee_correlations %>%
   gt() %>%
@@ -716,7 +713,7 @@ ggplot(irf_oil_df, aes(x = year_after_shock, y = estimate)) +
   ) +
   annotate(
     "text",
-    x = 10.0, y = 1.5,
+    x = 10.0, y = 2,
     label = "No change ($0)",
     hjust = 1, vjust = 0,
     size = 3.1, color = "#444444", fontface = "italic"
@@ -760,3 +757,143 @@ Together, these views show why commodity markets behave as a connected system: o
 
 # Conclusions {.section-title}
 :::
+
+To test whether global commodities truly move together as a single interconnected system, we run a two-way Analysis of Variance (ANOVA) on annual percentage price changes across every commodity in the World Bank Pink Sheet dataset from 1961 to 2025. Comparing variation across **years** against variation across **commodities** isolates whether global macroeconomic shocks pull all markets in the same direction at the same time.
+
+::: chart-header
+**Two-Way ANOVA: Do All Commodities Move Together Across Years?**
+
+[Testing annual percentage price changes across all commodities and years (1961–2025).]{.chart-subtitle}
+:::
+
+```{r}
+#| label: tbl-all-commodities-anova
+#| echo: false
+#| warning: false
+#| message: false
+
+all_changes <- valid_real %>%
+  group_by(commodity) %>%
+  arrange(year_num) %>%
+  mutate(
+    prev_price = lag(val_num),
+    pct_change = 100 * (val_num - prev_price) / prev_price
+  ) %>%
+  ungroup() %>%
+  filter(!is.na(pct_change), is.finite(pct_change))
+
+anova_fit <- aov(pct_change ~ commodity + factor(year_num), data = all_changes)
+anova_tbl <- summary(anova_fit)[[1]]
+
+tibble(
+  source = c("Year (Global Co-Movement)", "Commodity (Sector Differences)", "Residuals"),
+  df = anova_tbl$Df,
+  sum_sq = anova_tbl$`Sum Sq`,
+  mean_sq = anova_tbl$`Mean Sq`,
+  f_value = anova_tbl$`F value`,
+  p_value = anova_tbl$`Pr(>F)`
+) %>%
+  gt() %>%
+  cols_label(
+    source = "Source of Variation",
+    df = "DF",
+    sum_sq = "Sum of Squares",
+    mean_sq = "Mean Square",
+    f_value = "F-Statistic",
+    p_value = "p-value"
+  ) %>%
+  fmt_number(columns = df, decimals = 0) %>%
+  fmt_number(columns = c(sum_sq, mean_sq), decimals = 0) %>%
+  fmt_number(columns = f_value, decimals = 2) %>%
+  fmt_scientific(columns = p_value, decimals = 2) %>%
+  sub_missing(columns = c(f_value, p_value), missing_text = "—") %>%
+  cols_align(align = "left", columns = source) %>%
+  cols_align(align = "right", columns = c(df, sum_sq, mean_sq, f_value, p_value)) %>%
+  tab_source_note(
+    md("*Source: World Bank CMO (Real USD); two-way ANOVA on annual percentage changes across all commodities.*")
+  ) %>%
+  tab_options(
+    table.background.color = "transparent",
+    table.font.names = c("Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"),
+    table.font.size = px(13),
+    column_labels.font.weight = "600",
+    column_labels.border.top.color = "#1c1c1c",
+    column_labels.border.top.width = px(1.5),
+    column_labels.border.bottom.color = "#1c1c1c",
+    column_labels.border.bottom.width = px(1),
+    table_body.hlines.color = "#E5E2DC",
+    table_body.border.bottom.color = "#1c1c1c",
+    table_body.border.bottom.width = px(1),
+    data_row.padding = px(7),
+    source_notes.font.size = px(11),
+    source_notes.padding = px(6))
+```
+
+::: chart-header
+**Synchronized Global Waves Across All Commodities**
+
+[Annual percentage price changes for every tracked commodity (faint lines) alongside the global market median and interquartile range (25th–75th percentiles).]{.chart-subtitle}
+:::
+
+```{r}
+#| label: fig-all-commodities-comovement
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-width: 9.5
+#| fig-height: 4.5
+
+yearly_band <- all_changes %>%
+  group_by(year_num) %>%
+  summarise(
+    med_change = median(pct_change, na.rm = TRUE),
+    q25 = quantile(pct_change, 0.25, na.rm = TRUE),
+    q75 = quantile(pct_change, 0.75, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot() +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "#8C8A84", linewidth = 0.6) +
+  geom_line(
+    data = all_changes,
+    aes(x = year_num, y = pct_change, group = commodity),
+    color = "#85A3A6",
+    alpha = 0.22,
+    linewidth = 0.45
+  ) +
+  geom_ribbon(
+    data = yearly_band,
+    aes(x = year_num, ymin = q25, ymax = q75),
+    fill = "#132E35",
+    alpha = 0.18
+  ) +
+  geom_line(
+    data = yearly_band,
+    aes(x = year_num, y = med_change),
+    color = "#f47a55",
+    linewidth = 1.2
+  ) +
+  scale_x_continuous(breaks = seq(1960, 2025, 10)) +
+  scale_y_continuous(
+    limits = c(-60, 120),
+    oob = scales::oob_squish,
+    labels = function(x) paste0(x, "%")
+  ) +
+  labs(
+    x = NULL,
+    y = "Annual Price Change (%)",
+    caption = "Source: World Bank CMO · Faint lines = individual commodities; orange line = median; shaded band = middle 50% of markets."
+  ) +
+  theme_minimal(base_size = 11.5) +
+  theme(
+    plot.background = element_rect(fill = "transparent", color = NA),
+    panel.background = element_rect(fill = "transparent", color = NA),
+    plot.caption.position = "plot",
+    plot.caption = element_text(hjust = 0, size = 9.5, color = "#666666", margin = margin(t = 10)),
+    axis.text = element_text(color = "#333333", size = 10.5),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.major.y = element_line(color = "#E5E2DC", linewidth = 0.5),
+    plot.margin = margin(6, 12, 4, 6)
+  )
+```
