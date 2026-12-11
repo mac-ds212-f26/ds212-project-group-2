@@ -397,23 +397,30 @@ The clearest recent divergence occurs in 2024: cocoa rose about **123%** and Rob
 
 But these recent differences do not necessarily describe the relationship across the whole period. To assess that broader pattern, we calculate **Pearson correlations between annual percentage changes**.
 
-::: chart-header
-**How Closely Did the Annual Changes Move Together?**
 
-[Same-year Pearson correlations with average crude oil, using 25 paired annual changes from 2001–2025.]{.chart-subtitle}
+
+::: chart-header
+**Did Average Annual Price Changes Differ Across Commodities?**
+
+[ANOVA comparing cocoa, Arabica, Robusta, and average crude oil, using annual percentage changes from 2001–2025.]{.chart-subtitle}
 :::
 
-Pearson's correlation ranges from −1 to +1. Positive values indicate that larger oil changes tend to accompany larger commodity changes; negative values indicate an opposite tendency. Values near zero indicate little straight-line association. The calculation uses the original values, not the capped heatmap colors.
+The heatmap shows sharp differences in particular years. But did these commodities also differ in their **average annual percentage changes** across the full period?
+
+We use **analysis of variance (ANOVA)** to test whether the four mean changes are equal. Because each year contains observations for all four commodities, we include year as a blocking factor to account for differences between years. The calculation uses the original percentage changes, not the capped heatmap colors.
 
 ```{r}
-#| label: coffee-oil-correlations
+#| label: coffee-oil-anova
 #| echo: false
 #| message: false
 
-coffee_changes_wide <- coffee_changes %>%
-  select(year, commodity, annual_change) %>%
+# Keep the years with changes available for all four commodities
+anova_wide <- coffee_changes %>%
+  dplyr::select(year, commodity, annual_change) %>%
+  dplyr::filter(year >= 2001, year <= 2025) %>%
   pivot_wider(
     names_from = commodity,
+<<<<<<< Updated upstream
     values_from = annual_change)
 
 coffee_correlations <- coffee_changes_wide %>%
@@ -421,27 +428,87 @@ coffee_correlations <- coffee_changes_wide %>%
     Cocoa = cor(Cocoa, `Average crude oil`, use = "complete.obs"),
     Arabica = cor(Arabica, `Average crude oil`, use = "complete.obs"),
     Robusta = cor(Robusta, `Average crude oil`, use = "complete.obs")
+=======
+    values_from = annual_change
+>>>>>>> Stashed changes
   ) %>%
-  pivot_longer(
-    cols = everything(),
-    names_to = "commodity",
-    values_to = "pearson_r")
+  drop_na(Cocoa, Arabica, Robusta, `Average crude oil`)
 
-coffee_correlations %>%
+# Return to one row per commodity and year
+anova_data <- anova_wide %>%
+  pivot_longer(
+    cols = -year,
+    names_to = "commodity",
+<<<<<<< Updated upstream
+    values_to = "pearson_r")
+=======
+    values_to = "annual_change"
+  ) %>%
+  mutate(
+    year_group = factor(year),
+    commodity = factor(
+      commodity,
+      levels = c(
+        "Cocoa",
+        "Arabica",
+        "Robusta",
+        "Average crude oil"
+      )
+    )
+  )
+>>>>>>> Stashed changes
+
+# Compare mean annual changes, accounting for year
+commodity_anova <- stats::aov(
+  annual_change ~ year_group + commodity,
+  data = anova_data
+)
+
+# Extract the test for differences among commodities
+anova_results <- stats::anova(commodity_anova)
+
+anova_f <- anova_results["commodity", "F value"]
+anova_p <- anova_results["commodity", "Pr(>F)"]
+
+# Summarize the average annual change for each commodity
+commodity_means <- anova_data %>%
+  group_by(commodity) %>%
+  summarise(
+    mean_change = mean(annual_change)
+  ) %>%
+  ungroup()
+
+# Match the report's table style
+commodity_means %>%
   gt() %>%
   cols_label(
     commodity = "Commodity",
-    pearson_r = "Pearson correlation with average crude oil"
+    mean_change = "Mean annual change"
   ) %>%
-  fmt_number(columns = pearson_r, decimals = 2) %>%
-  cols_align(align = "left", columns = commodity) %>%
-  cols_align(align = "right", columns = pearson_r) %>%
+  fmt_number(
+    columns = mean_change,
+    decimals = 1,
+    pattern = "{x}%"
+  ) %>%
+  cols_align(
+    align = "left",
+    columns = commodity
+  ) %>%
+  cols_align(
+    align = "right",
+    columns = mean_change
+  ) %>%
   tab_source_note(
-    md("*Source: World Bank Commodity Price Data (Pink Sheet); annual percentage changes, 2001–2025.*")
+    md("*Source: World Bank Commodity Price Data (Pink Sheet); annual percentage changes, 2001–2025. Means are arithmetic averages, not compound annual growth rates.*")
   ) %>%
   tab_options(
     table.background.color = "transparent",
-    table.font.names = c("Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"),
+    table.font.names = c(
+      "Inter",
+      "-apple-system",
+      "BlinkMacSystemFont",
+      "sans-serif"
+    ),
     table.font.size = px(13),
     column_labels.font.weight = "600",
     column_labels.border.top.color = "#1c1c1c",
@@ -453,12 +520,17 @@ coffee_correlations %>%
     table_body.border.bottom.width = px(1),
     data_row.padding = px(7),
     source_notes.font.size = px(11),
-    source_notes.padding = px(6))
+    source_notes.padding = px(6)
+  )
 ```
 
-Cocoa has a weak negative correlation of **−0.15** with oil. Arabica and Robusta have moderate positive correlations of **0.41** and **0.50**, respectively. Coffee's annual changes therefore show more overall alignment with oil than cocoa's, despite the recent divergence.
+Cocoa had the highest average annual increase, followed by Robusta, Arabica, and average crude oil. However, changes varied considerably from year to year.
 
-**Takeaway.** The 2024–2025 cocoa and coffee price spikes occurred while average crude oil prices fell, despite coffee’s moderate positive correlation with oil across the full period. This shows that the recent spikes departed from the broader coffee–oil pattern. The correlations describe association; they do not establish oil’s causal influence.
+The ANOVA gives **F = `r sprintf("%.2f", anova_f)`** and **p = `r sprintf("%.3f", anova_p)`**. At the conventional 0.05 significance level, we do not find sufficient evidence that the four average annual changes differed. This does not establish that their averages were identical.
+
+The test is exploratory: its interpretation depends on assumptions about the residuals, including independence, approximate normality, and constant variance. Extreme observations and dependence between years can affect the results.
+
+**Takeaway.** The striking cocoa and coffee increases in 2024–2025 stand out in the heatmap, but the ANOVA does not detect differences in average annual changes across the full period. Similar long-term averages can coexist with very different year-to-year patterns. This test does not measure correlation or establish oil’s causal influence.
 :::
 
 ::: section-header
