@@ -610,9 +610,9 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
 
 [Source: World Bank Commodity Price Data (Pink Sheet) · Nominal annual prices · Percentage changes calculated by the authors.]{style="font-size: 0.85rem; color: #666666;"}
 
-**Start with 2024:** cocoa rose approximately **`r round(coffee_2024[["Cocoa"]])`%** and Robusta rose **`r round(coffee_2024[["Robusta"]])`%**, while average crude oil fell **`r round(abs(coffee_2024[["Average crude oil"]]))`%**.
+**What's going on in 2024:** cocoa rose approximately **`r round(coffee_2024[["Cocoa"]])`%** and Robusta rose **`r round(coffee_2024[["Robusta"]])`%**, while average crude oil fell **`r round(abs(coffee_2024[["Average crude oil"]]))`%**.
 
-**Then move to 2025:** Arabica rose approximately **`r round(coffee_2025[["Arabica"]])`%**, while cocoa and Robusta recorded smaller increases of **`r round(coffee_2025[["Cocoa"]])`%** and **`r round(coffee_2025[["Robusta"]])`%**. Average crude oil fell another **`r round(abs(coffee_2025[["Average crude oil"]]))`%**.
+**Now continue in 2025:** Arabica rose approximately **`r round(coffee_2025[["Arabica"]])`%**, while cocoa and Robusta recorded smaller increases of **`r round(coffee_2025[["Cocoa"]])`%** and **`r round(coffee_2025[["Robusta"]])`%**. Average crude oil fell another **`r round(abs(coffee_2025[["Average crude oil"]]))`%**.
 
 The strongest crop increases occurred at different times, but both years show the same contrast: **all three crop prices increased while average crude oil declined.** These increases did not accompany rising oil prices. That observation alone does not identify their causes or rule out delayed effects from oil.
 
