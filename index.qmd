@@ -388,6 +388,95 @@ coffee_label_2025 <- sprintf(
 )
 ```
 
+::: subsection-header
+[2.2]{.section-number}
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# Shared data and styling ------------------------------------------------
+
+industrial <- c("copper","tin","lead","zinc","nickel")
+precious   <- c("gold","silver","platinum")
+
+dat <- CMO_AnnualPrice_Real %>%
+  clean_names() %>%
+  slice(1:66) %>%
+  rename(year = 1) %>%
+  mutate(year = as.numeric(year)) %>%
+  mutate(across(c(all_of(c(industrial, precious)), crude_oil_average), ~ .x / .x[year == 2010] * 100)) %>%
+  mutate(
+    industrial_idx = rowMeans(across(all_of(industrial))),
+    precious_idx   = rowMeans(across(all_of(precious)))
+  ) %>%
+  select(year, industrial_idx, precious_idx, oil = crude_oil_average)
+
+series_colours <- c(
+  "Crude oil"         = "black",
+  "Industrial metals" = "turquoise",
+  "Precious metals"   = "gold"
+)
+
+theme_picture <- theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(colour = "#874A80", face = "bold", size = 19),
+    plot.subtitle = element_text(colour = "grey40", margin = margin(b = 12)),
+    plot.caption = element_text(colour = "grey50", hjust = 0),
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.y = element_line(colour = "grey88"),
+    axis.title = element_blank(),
+    axis.text = element_text(colour = "grey25"),
+    legend.position = "top",
+    legend.justification = "left",
+    legend.text = element_text(size = 11.5),
+    plot.margin = margin(15, 20, 15, 20)
+  )
+
+#plot 1
+
+p1 <- ggplot(dat_long, aes(year, value, colour = name)) +
+  geom_line(linewidth = .9) +
+  scale_colour_manual(values = series_colours, name = NULL) +
+  scale_x_continuous(breaks = seq(1960, 2020, by = 10)) +
+  labs(
+    title = "Real Crude Oil and Metal Prices (1960-2025)",
+    subtitle = "Inflation-adjusted price index (2010 = 100).",
+    caption = "Source: World Bank Commodity Markets") +
+  theme_picture
+
+# plot 2
+
+recessions <- data.frame(
+  start = c(1974, 1981, 1991, 2008, 2020),
+  end   = c(1975, 1982, 1992, 2009, 2021)
+)
+
+p2 <- ggplot(dat_long) +
+  geom_rect(data = recessions,
+            aes(xmin = start, xmax = end, ymin = 0, ymax = Inf),
+            fill = "grey60", alpha = 0.2) +
+  geom_hline(yintercept = 100, linetype = "dashed", colour = "grey65") +
+  geom_line(aes(year, value, colour = name), linewidth = .9) +
+  scale_colour_manual(values = series_colours, name = NULL) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(1960, 2020, by = 10)) +
+  labs(
+    title = "Real Crude Oil and Metal Prices (1960-2025)",
+    subtitle = "Price index (2010 = 100, log scale). Shaded bands mark global recessions.",
+    caption = "Source: World Bank Commodity Markets") +
+  theme_picture
+
+p1
+p2
+```
+
+
+
 ::: chart-header
 **Two Years, Different Crop Spikes—and Falling Oil Prices**
 
