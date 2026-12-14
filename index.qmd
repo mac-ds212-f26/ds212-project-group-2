@@ -688,7 +688,7 @@ The test is exploratory: extreme changes, dependence between years, and departur
 # Forecasting {.section-title}
 :::
 
-Commodities do not move in isolation, when one rises, input and transport costs can pull others up with it. Focusing on Southeast Asian benchmark rice (a key proxy for Cambodia's jasmine rice exports) alongside crude oil and urea fertilizer in a Vector Autoregression (VAR) model, we track historical price shifts, a 10-year forecast, and how an oil shock ripples into rice.
+Commodities do not move in isolation, when one rises, input and transport costs can pull others up with it. Focusing on Southeast Asian benchmark rice (a key proxy for Cambodia's jasmine rice exports) alongside crude oil and urea fertilizer in a Vector Autoregression (VAR) model, we track historical price shifts, a 10-year forecast, and how an oil shock demonstrated via an IRF (impulse response function) ripples into rice.
 
 ::: chart-header
 **Historical Real Price of Thai 5% Broken Rice**
@@ -971,7 +971,7 @@ ggplot(irf_oil_df, aes(x = year_after_shock, y = estimate)) +
     plot.margin = margin(10, 14, 6, 8))
 ```
 
-Together, these views show why commodity markets behave as a connected system: oil and fertilizer costs feed into food production, pushing rice higher after shocks, while real-world price reversion and annual data limits mean the forecast is best read as a directional guide rather than a fixed prediction.
+This shows that, altogether, commodity markets behave as a connected system. Specifically, oil and fertilizer manipulates food production, pushing rice higher after shocks, while real world price reversion and annual data limites mean the forecast is best read as a directional guide, not an accurate informed prediction.
 
 ::: section-header
 [04]{.section-number}
@@ -979,7 +979,7 @@ Together, these views show why commodity markets behave as a connected system: o
 # Conclusions {.section-title}
 :::
 
-To test whether global commodities truly move together as a single interconnected system, we run a two-way Analysis of Variance (ANOVA) on annual percentage price changes across every commodity in the World Bank Pink Sheet dataset from 1961 to 2025. Comparing variation across **years** against variation across **commodities** isolates whether global macroeconomic shocks pull all markets in the same direction at the same time.
+As a sanity check, of whether global commodities truly move as one single interconnected system, we ran a two way ANOVA (analysis of variance) on annual percentage price changes (for every single commodity) in the Pink Sheet dataset from 1961 - 2025. Comparing variation across **years** against variation across **commodities** isolates whether global macroeconomic shocks pull all markets in teh same direction at the same time.
 
 ::: chart-header
 **Two-Way ANOVA: Do All Commodities Move Together Across Years?**
