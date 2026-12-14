@@ -385,7 +385,15 @@ coffee_label_2025 <- sprintf(
 ::: subsection-header
 [2.2]{.section-number}
 
+##Oil swings far more than metals, but the 2000s lifted all three real prices
+
+**Crude oil dominates the long-run picture, with two huge spikes (the 1970s oil shocks and 2008) separated by a decade-long collapse after 1980.** Industrial metals were flat to falling in real terms for decades, then surged in the 2000s alongside Chinese demand. Precious metals rose in the late 1970s, faded, and have climbed sharply again since the mid-2000s. We now rescale the vertical axis to compare proportional moves and check how prices behaved around recessions.
+
+
+
 ```{r}
+#| include: false
+
 library(dplyr)
 library(tidyr)
 library(ggplot2)
@@ -476,12 +484,20 @@ p1
 p2
 ```
 
+**Prices tend to fall around global recessions, but oil takes the biggest hit**
 
+**On a log scale, equal distances mean equal percentage changes, so the three series become directly comparable.** In the 2008–09 and 2020 recessions, all three fell, with oil dropping most. Precious metals behave differently: they held up or rose in several downturns, consistent with their role as a safe haven. The 1974–75 recession is the exception for oil, which stayed high after the 1973 embargo. We next examine whether these differences show up in average annual changes across the full period.
+
+
+
+##  {.section-title}
+
+**
 
 ::: chart-header
-**Two Years, Different Crop Spikes—and Falling Oil Prices**
+**
 
-[Read down the outlined 2024 and 2025 columns. Red indicates an increase; blue indicates a decrease. All years use the same uncapped color scale.]{.chart-subtitle}
+[]{.chart-subtitle}
 :::
 
 ```{r}
@@ -598,9 +614,9 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
 
 [Source: World Bank Commodity Price Data (Pink Sheet) · Nominal annual prices · Percentage changes calculated by the authors.]{style="font-size: 0.85rem; color: #666666;"}
 
-**What's going on in 2024:** cocoa rose approximately **`r round(coffee_2024[["Cocoa"]])`%** and Robusta rose **`r round(coffee_2024[["Robusta"]])`%**, while average crude oil fell **`r round(abs(coffee_2024[["Average crude oil"]]))`%**.
+**Start with 2024:** cocoa rose approximately **`r round(coffee_2024[["Cocoa"]])`%** and Robusta rose **`r round(coffee_2024[["Robusta"]])`%**, while average crude oil fell **`r round(abs(coffee_2024[["Average crude oil"]]))`%**.
 
-**Now continue in 2025:** Arabica rose approximately **`r round(coffee_2025[["Arabica"]])`%**, while cocoa and Robusta recorded smaller increases of **`r round(coffee_2025[["Cocoa"]])`%** and **`r round(coffee_2025[["Robusta"]])`%**. Average crude oil fell another **`r round(abs(coffee_2025[["Average crude oil"]]))`%**.
+**Then move to 2025:** Arabica rose approximately **`r round(coffee_2025[["Arabica"]])`%**, while cocoa and Robusta recorded smaller increases of **`r round(coffee_2025[["Cocoa"]])`%** and **`r round(coffee_2025[["Robusta"]])`%**. Average crude oil fell another **`r round(abs(coffee_2025[["Average crude oil"]]))`%**.
 
 The strongest crop increases occurred at different times, but both years show the same contrast: **all three crop prices increased while average crude oil declined.** These increases did not accompany rising oil prices. That observation alone does not identify their causes or rule out delayed effects from oil.
 
