@@ -413,6 +413,13 @@ dat <- CMO_AnnualPrice_Real %>%
   ) %>%
   select(year, industrial_idx, precious_idx, oil = crude_oil_average)
 
+dat_long <- dat |>
+  rename(
+    "Industrial metals" = industrial_idx,
+    "Precious metals"   = precious_idx,
+    "Crude oil"         = oil) |>
+  pivot_longer(-year)
+
 series_colours <- c(
   "Crude oil"         = "black",
   "Industrial metals" = "turquoise",
