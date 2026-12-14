@@ -298,7 +298,6 @@ Through this, we can now take a peek into what kind of relationships we can find
 #| label: coffee-oil-preparation
 #| include: false
 
-# Select the commodities and years
 coffee_prices <- valid_real %>%
   dplyr::filter(
     year_num >= 2000,
@@ -322,7 +321,6 @@ coffee_prices <- valid_real %>%
     )
   )
 
-# Calculate the percentage change from the previous year
 coffee_changes <- coffee_prices %>%
   group_by(commodity) %>%
   arrange(year, .by_group = TRUE) %>%
@@ -332,7 +330,6 @@ coffee_changes <- coffee_prices %>%
   ) %>%
   ungroup()
 
-# Set the heatmap's row order and labels
 coffee_changes <- coffee_changes %>%
   mutate(
     commodity = factor(
@@ -358,8 +355,6 @@ coffee_changes <- coffee_changes %>%
     )
   )
 
-# Put each commodity's changes in a separate column
-# This table is also used for the ANOVA
 coffee_changes_wide <- coffee_changes %>%
   dplyr::select(year, commodity, annual_change) %>%
   pivot_wider(
@@ -367,7 +362,6 @@ coffee_changes_wide <- coffee_changes %>%
     values_from = annual_change
   )
 
-# Extract the two highlighted years
 coffee_2024 <- coffee_changes_wide %>%
   dplyr::filter(year == 2024)
 
@@ -502,14 +496,12 @@ p2
 
 ggplot(coffee_changes, aes(x = year, y = row_position)) +
 
-  # Draw every year using the same color scale
   geom_tile(
     aes(fill = annual_change),
     color = "black",
     linewidth = 0.3
   ) +
 
-  # Add thicker black outlines to 2024 and 2025
   geom_tile(
     data = dplyr::filter(coffee_changes, year >= 2024),
     fill = NA,
@@ -517,7 +509,6 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
     linewidth = 1
   ) +
 
-  # Show the actual percentage change in every cell
   geom_text(
     aes(label = change_label, color = text_color),
     size = 3,
@@ -536,7 +527,6 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
     lineheight = 1.1
   ) +
 
-  # Point to the two outlined columns
   annotate(
     "segment",
     x = c(2017, 2023.5),
@@ -550,7 +540,6 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
     )
   ) +
 
-  # Use the observed changes without capping the colors
   scale_fill_gradient2(
     low = "#2166AC",
     mid = "white",
@@ -567,7 +556,6 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
     expand = expansion(mult = 0)
   ) +
 
-  # Leave space above the rows for the explanations
   scale_y_continuous(
     breaks = 1:4,
     labels = c(
@@ -631,7 +619,6 @@ We use **analysis of variance (ANOVA)** to compare the four averages. Year is in
 #| echo: false
 #| message: false
 
-# Keep years with changes available for all four commodities
 coffee_anova_data <- coffee_changes_wide %>%
   dplyr::filter(year >= 2001, year <= 2025) %>%
   drop_na(Cocoa, Arabica, Robusta, `Average crude oil`) %>%
@@ -648,7 +635,6 @@ coffee_anova_data <- coffee_changes_wide %>%
     )
   )
 
-# Compare commodity averages while accounting for year
 coffee_anova_model <- stats::aov(
   annual_change ~ year_group + commodity,
   data = coffee_anova_data
@@ -656,17 +642,14 @@ coffee_anova_model <- stats::aov(
 
 coffee_anova_results <- stats::anova(coffee_anova_model)
 
-# Extract the result for differences among commodity averages
 coffee_anova_f <- coffee_anova_results["commodity", "F value"]
 coffee_anova_p <- coffee_anova_results["commodity", "Pr(>F)"]
 
-# Calculate each commodity's average annual change
 coffee_commodity_means <- coffee_anova_data %>%
   group_by(commodity) %>%
   dplyr::summarise(mean_change = mean(annual_change)) %>%
   ungroup()
 
-# Reuse the same appearance for both tables
 style_coffee_table <- function(table) {
   table %>%
     cols_align(align = "left", columns = 1) %>%
@@ -692,7 +675,6 @@ style_coffee_table <- function(table) {
     )
 }
 
-# Display the average annual changes
 coffee_commodity_means %>%
   gt() %>%
   cols_label(
@@ -717,7 +699,6 @@ Across the full period, average annual increases ranged from approximately **7.2
 #| echo: false
 #| message: false
 
-# Prepare the full ANOVA breakdown
 coffee_anova_table <- coffee_anova_results %>%
   as.data.frame() %>%
   tibble::rownames_to_column("source") %>%
@@ -737,7 +718,6 @@ coffee_anova_table <- coffee_anova_results %>%
     )
   )
 
-# Highlight the row that answers our question
 coffee_anova_table %>%
   gt() %>%
   cols_label(
