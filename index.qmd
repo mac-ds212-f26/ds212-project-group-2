@@ -1003,7 +1003,7 @@ all_changes <- valid_real %>%
   ungroup() %>%
   filter(!is.na(pct_change), is.finite(pct_change))
 
-anova_fit <- aov(pct_change ~ commodity + factor(year_num), data = all_changes)
+anova_fit <- aov(pct_change ~ factor(year_num) + commodity, data = all_changes)
 anova_tbl <- summary(anova_fit)[[1]]
 
 tibble(

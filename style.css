@@ -1,7 +1,5 @@
-/* 1. Load Playfair Display and Inter from Google Fonts */
 @import url('https://googleapis.com');
 
-/* 2. Document Title ("Sonny Side Egg" - Gold, Centered, Larger than Headers) */
 #title-block-header .title,
 header#title-block-header h1.title,
 h1.title {
@@ -15,7 +13,6 @@ h1.title {
   margin-bottom: 1rem;
 }
 
-/* Center the date metadata under the gold title */
 #title-block-header .quarto-title-meta,
 #title-block-header .quarto-title-meta-contents {
   text-align: center !important;
@@ -23,7 +20,6 @@ h1.title {
   margin-bottom: 2.5rem;
 }
 
-/* 3. Main Section Headers (01, 02, 03, 04) */
 .section-header {
   margin-top: 3rem;
   margin-bottom: 1.5rem;
@@ -51,7 +47,6 @@ h1.section-title,
   border-bottom: none !important;
 }
 
-/* 4. Subsection Headers (1.1) */
 .subsection-header {
   margin-top: 2rem;
   margin-bottom: 1.2rem;
@@ -84,7 +79,6 @@ h1.section-title,
   margin-top: 0.4rem;
 }
 
-/* 5. Body Text & Links */
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 1.125rem;
@@ -109,7 +103,6 @@ a:hover {
   color: #f47a55;
 }
 
-/* Figure / Chart Headers */
 .chart-header {
   margin-top: 2rem;
   margin-bottom: 0.4rem;
