@@ -289,109 +289,17 @@ Through this, we can now take a peek into what kind of relationships we can find
 ::: subsection-header
 [2.1]{.section-number}
 
-## Cocoa and coffee surged in 2024–2025 while average crude oil fell {.section-title}
-:::
-
-**Cocoa’s sharpest increase occurred in 2024, while Arabica’s followed in 2025. Average crude oil prices fell in both years.** We highlight these two years below, then examine whether the commodities also differed in their average annual changes across the full period.
-
-```{r}
-#| label: coffee-oil-preparation
-#| include: false
-
-coffee_prices <- valid_real %>%
-  dplyr::filter(
-    year_num >= 2000,
-    year_num <= 2025,
-    commodity == "Cocoa" |
-      commodity == "Coffee, Arabica" |
-      commodity == "Coffee, Robusta" |
-      commodity == "Crude oil, average"
-  ) %>%
-  dplyr::select(
-    year = year_num,
-    commodity,
-    price = val_num
-  ) %>%
-  mutate(
-    commodity = case_when(
-      commodity == "Coffee, Arabica" ~ "Arabica",
-      commodity == "Coffee, Robusta" ~ "Robusta",
-      commodity == "Crude oil, average" ~ "Average crude oil",
-      TRUE ~ commodity
-    )
-  )
-
-coffee_changes <- coffee_prices %>%
-  group_by(commodity) %>%
-  arrange(year, .by_group = TRUE) %>%
-  mutate(
-    previous_price = dplyr::lag(price),
-    annual_change = 100 * (price - previous_price) / previous_price
-  ) %>%
-  ungroup()
-
-coffee_changes <- coffee_changes %>%
-  mutate(
-    commodity = factor(
-      commodity,
-      levels = c(
-        "Average crude oil",
-        "Robusta",
-        "Arabica",
-        "Cocoa"
-      )
-    ),
-    row_position = as.numeric(commodity),
-    change_label = if_else(
-      is.na(annual_change),
-      "—",
-      paste0(round(annual_change), "%")
-    ),
-    text_color = if_else(
-      abs(annual_change) >= 70,
-      "white",
-      "black",
-      missing = "black"
-    )
-  )
-
-coffee_changes_wide <- coffee_changes %>%
-  dplyr::select(year, commodity, annual_change) %>%
-  pivot_wider(
-    names_from = commodity,
-    values_from = annual_change
-  )
-
-coffee_2024 <- coffee_changes_wide %>%
-  dplyr::filter(year == 2024)
-
-coffee_2025 <- coffee_changes_wide %>%
-  dplyr::filter(year == 2025)
-
-# Create the graph's callout labels
-coffee_label_2024 <- sprintf(
-  "2024\nCocoa +%.0f%%; oil %.0f%%",
-  coffee_2024$Cocoa,
-  coffee_2024$`Average crude oil`
-)
-
-coffee_label_2025 <- sprintf(
-  "2025\nArabica +%.0f%%; oil %.0f%%",
-  coffee_2025$Arabica,
-  coffee_2025$`Average crude oil`
-)
-```
-
-::: subsection-header
-[2.2]{.section-number}
-
-##Oil swings far more than metals, but the 2000s lifted all three real prices
+## Oil swings far more than metals, but the 2000s lifted all three real prices {.section-title}
 :::
 
 **Crude oil dominates the long-run picture, with two huge spikes (the 1970s oil shocks and 2008) separated by a decade-long collapse after 1980.** Industrial metals were flat to falling in real terms for decades, then surged in the 2000s alongside Chinese demand. Precious metals rose in the late 1970s, faded, and have climbed sharply again since the mid-2000s. We now rescale the vertical axis to compare proportional moves and check how prices behaved around recessions.
 
 ```{r}
-#| include: false
+#| label: oil-metals-prices
+#| include: true
+#| echo: false
+#| message: false
+#| warning: false
 
 library(dplyr)
 library(tidyr)
@@ -487,12 +395,113 @@ p2
 
 **On a log scale, equal distances mean equal percentage changes, so the three series become directly comparable.** In the 2008–09 and 2020 recessions, all three fell, with oil dropping most. Precious metals behave differently: they held up or rose in several downturns, consistent with their role as a safe haven. The 1974–75 recession is the exception for oil, which stayed high after the 1973 embargo. We next examine whether these differences show up in average annual changes across the full period.
 
+
+
+::: subsection-header
+[2.2]{.section-number}
+
 ## Cocoa and coffee surged in 2024–2025 while average crude oil fell {.section-title}
+:::
+
+**Cocoa’s largest annual increase in our selected period occurred in 2024, while Arabica’s occurred in 2025. Average crude oil prices fell in both years.** We highlight these contrasts below, then examine whether the commodities also differed in their average annual changes across the full period.
+
+```{r}
+#| label: coffee-oil-preparation
+#| include: false
+
+# Select the four commodities and the study period
+coffee_prices <- valid_real %>%
+  dplyr::filter(
+    year_num >= 2000,
+    year_num <= 2025,
+    commodity == "Cocoa" |
+      commodity == "Coffee, Arabica" |
+      commodity == "Coffee, Robusta" |
+      commodity == "Crude oil, average"
+  ) %>%
+  dplyr::select(
+    year = year_num,
+    commodity,
+    price = val_num
+  ) %>%
+  mutate(
+    commodity = case_when(
+      commodity == "Coffee, Arabica" ~ "Arabica",
+      commodity == "Coffee, Robusta" ~ "Robusta",
+      commodity == "Crude oil, average" ~ "Average crude oil",
+      TRUE ~ commodity
+    )
+  )
+
+# Calculate changes from the previous year within each commodity
+coffee_changes <- coffee_prices %>%
+  group_by(commodity) %>%
+  arrange(year, .by_group = TRUE) %>%
+  mutate(
+    previous_price = dplyr::lag(price),
+    annual_change = 100 * (price - previous_price) / previous_price
+  ) %>%
+  ungroup()
+
+# Prepare the heatmap's row order and labels
+coffee_changes <- coffee_changes %>%
+  mutate(
+    commodity = factor(
+      commodity,
+      levels = c(
+        "Average crude oil",
+        "Robusta",
+        "Arabica",
+        "Cocoa"
+      )
+    ),
+    row_position = as.numeric(commodity),
+    change_label = if_else(
+      is.na(annual_change),
+      "—",
+      paste0(round(annual_change), "%")
+    ),
+    text_color = if_else(
+      abs(annual_change) >= 70,
+      "white",
+      "black",
+      missing = "black"
+    )
+  )
+
+# Arrange each commodity's changes in a separate column
+coffee_changes_wide <- coffee_changes %>%
+  dplyr::select(year, commodity, annual_change) %>%
+  pivot_wider(
+    names_from = commodity,
+    values_from = annual_change
+  )
+
+# Extract the highlighted years
+coffee_2024 <- coffee_changes_wide %>%
+  dplyr::filter(year == 2024)
+
+coffee_2025 <- coffee_changes_wide %>%
+  dplyr::filter(year == 2025)
+
+# Create the graph's callout labels
+coffee_label_2024 <- sprintf(
+  "2024\nCocoa +%.0f%%; oil %.0f%%",
+  coffee_2024[["Cocoa"]],
+  coffee_2024[["Average crude oil"]]
+)
+
+coffee_label_2025 <- sprintf(
+  "2025\nArabica +%.0f%%; oil %.0f%%",
+  coffee_2025[["Arabica"]],
+  coffee_2025[["Average crude oil"]]
+)
+```
 
 ::: chart-header
-**Annual Nominal Price Changes: Cocoa, Coffee, and Crude Oil (2000–2025)**
+**Two Years, Different Crop Spikes—and Falling Oil Prices**
 
-[Percentage change from the previous year; black outlines highlight 2024–2025.]{.chart-subtitle}
+[Read down the outlined 2024 and 2025 columns. Red indicates an increase; blue indicates a decrease. All years use the same uncapped color scale.]{.chart-subtitle}
 :::
 
 ```{r}
@@ -507,12 +516,14 @@ p2
 
 ggplot(coffee_changes, aes(x = year, y = row_position)) +
 
+  # Draw all cells using the same color scale
   geom_tile(
     aes(fill = annual_change),
     color = "black",
     linewidth = 0.3
   ) +
 
+  # Outline both highlighted years
   geom_tile(
     data = dplyr::filter(coffee_changes, year >= 2024),
     fill = NA,
@@ -520,6 +531,7 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
     linewidth = 1
   ) +
 
+  # Display every available percentage change
   geom_text(
     aes(label = change_label, color = text_color),
     size = 3,
@@ -527,7 +539,7 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
   ) +
   scale_color_identity() +
 
-  # Add an explanation for each highlighted year
+  # Explain the two highlighted years
   annotate(
     "text",
     x = c(2015, 2022),
@@ -538,6 +550,7 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
     lineheight = 1.1
   ) +
 
+  # Point to the outlined columns
   annotate(
     "segment",
     x = c(2017, 2023.5),
@@ -551,6 +564,7 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
     )
   ) +
 
+  # Use the observed changes without capping the colors
   scale_fill_gradient2(
     low = "#2166AC",
     mid = "white",
@@ -567,6 +581,7 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
     expand = expansion(mult = 0)
   ) +
 
+  # Leave space above the cells for the callouts
   scale_y_continuous(
     breaks = 1:4,
     labels = c(
@@ -609,11 +624,7 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
 
 [Source: World Bank Commodity Price Data (Pink Sheet) · Nominal annual prices · Percentage changes calculated by the authors.]{style="font-size: 0.85rem; color: #666666;"}
 
-**Start with 2024:** cocoa rose approximately **`r round(coffee_2024[["Cocoa"]])`%** and Robusta rose **`r round(coffee_2024[["Robusta"]])`%**, while average crude oil fell **`r round(abs(coffee_2024[["Average crude oil"]]))`%**.
-
-**Then move to 2025:** Arabica rose approximately **`r round(coffee_2025[["Arabica"]])`%**, while cocoa and Robusta recorded smaller increases of **`r round(coffee_2025[["Cocoa"]])`%** and **`r round(coffee_2025[["Robusta"]])`%**. Average crude oil fell another **`r round(abs(coffee_2025[["Average crude oil"]]))`%**.
-
-The strongest crop increases occurred at different times, but both years show the same contrast: **all three crop prices increased while average crude oil declined.** These increases did not accompany rising oil prices. That observation alone does not identify their causes or rule out delayed effects from oil.
+The largest crop increases occurred at different times, but both years show the same contrast: **all three crop prices increased while average crude oil declined,** especially when we look at the spikes in 2024 and 2025. These increases did not accompany rising oil prices. That observation alone does not identify their causes or rule out delayed effects from oil.
 
 ::: chart-header
 **Did These Recent Contrasts Also Appear in Long-Term Averages?**
@@ -621,15 +632,14 @@ The strongest crop increases occurred at different times, but both years show th
 [ANOVA compares average annual changes across cocoa, Arabica, Robusta, and average crude oil, using 2001–2025.]{.chart-subtitle}
 :::
 
-The outlined columns show differences in two particular years. We now ask whether the commodities also had different **average annual percentage changes across the full period**.
-
-We use **analysis of variance (ANOVA)** to compare the four averages. Year is included as a blocking factor because all four commodities are observed in the same years. This test provides long-term context; it does not test the 2024–2025 spikes themselves.
+We use **analysis of variance (ANOVA)** to compare the four commodities’ average annual percentage changes across 2001–2025, accounting for differences between years. This provides long-term context rather than testing the 2024–2025 spikes themselves.
 
 ```{r}
 #| label: coffee-oil-anova
 #| echo: false
 #| message: false
 
+# Keep years with changes available for all four commodities
 coffee_anova_data <- coffee_changes_wide %>%
   dplyr::filter(year >= 2001, year <= 2025) %>%
   drop_na(Cocoa, Arabica, Robusta, `Average crude oil`) %>%
@@ -646,6 +656,7 @@ coffee_anova_data <- coffee_changes_wide %>%
     )
   )
 
+# Compare commodity averages while accounting for year
 coffee_anova_model <- stats::aov(
   annual_change ~ year_group + commodity,
   data = coffee_anova_data
@@ -653,14 +664,17 @@ coffee_anova_model <- stats::aov(
 
 coffee_anova_results <- stats::anova(coffee_anova_model)
 
+# Extract the test of differences among commodity averages
 coffee_anova_f <- coffee_anova_results["commodity", "F value"]
 coffee_anova_p <- coffee_anova_results["commodity", "Pr(>F)"]
 
+# Calculate each commodity's average annual change
 coffee_commodity_means <- coffee_anova_data %>%
   group_by(commodity) %>%
   dplyr::summarise(mean_change = mean(annual_change)) %>%
   ungroup()
 
+# Apply the same appearance to both tables
 style_coffee_table <- function(table) {
   table %>%
     cols_align(align = "left", columns = 1) %>%
@@ -686,6 +700,7 @@ style_coffee_table <- function(table) {
     )
 }
 
+# Display the average annual changes
 coffee_commodity_means %>%
   gt() %>%
   cols_label(
@@ -700,7 +715,11 @@ coffee_commodity_means %>%
   tab_source_note(
     md("*Source: World Bank Commodity Price Data (Pink Sheet); annual changes, 2001–2025. These are arithmetic averages, not compound annual growth rates.*")
   ) %>%
-  style_coffee_table()
+  style_coffee_table() %>%
+  tab_options(
+    table.width = px(550),
+    table.align = "center"
+  )
 ```
 
 Across the full period, average annual increases ranged from approximately **7.2% for average crude oil to 12.0% for cocoa**. These averages summarize years of both increases and decreases, so the sharp recent contrasts are less visible.
@@ -710,6 +729,7 @@ Across the full period, average annual increases ranged from approximately **7.2
 #| echo: false
 #| message: false
 
+# Prepare the full ANOVA breakdown
 coffee_anova_table <- coffee_anova_results %>%
   as.data.frame() %>%
   tibble::rownames_to_column("source") %>%
@@ -729,6 +749,7 @@ coffee_anova_table <- coffee_anova_results %>%
     )
   )
 
+# Highlight the row that answers our question
 coffee_anova_table %>%
   gt() %>%
   cols_label(
@@ -758,16 +779,15 @@ coffee_anova_table %>%
   tab_source_note(
     md("*Source: World Bank Commodity Price Data (Pink Sheet); ANOVA of nominal annual percentage changes, 2001–2025, with year as a blocking factor.*")
   ) %>%
-  style_coffee_table()
+  style_coffee_table() %>%
+  tab_options(
+    table.width = px(800),
+    table.align = "center"
+  )
 ```
 
-**Focus on the bold Commodity row.** The ANOVA gives **F = `r sprintf("%.2f", coffee_anova_f)`** and **p = `r sprintf("%.3f", coffee_anova_p)`**. At the conventional 0.05 significance level, we do not find sufficient evidence that the four long-term average annual changes differed.
+The bold Commodity row **(F = 0.19; p = 0.902)** shows **insufficient evidence that the four long-term average annual changes differed; it does not prove they were equal.** Meanwhile, the heatmap highlights cocoa and Robusta’s 2024 surges and Arabica’s 2025 jump while oil fell in both years. Long-term averages can hide sharp differences in individual years. The ANOVA is exploratory, may be affected by extreme changes and dependence between years, and does not test correlation or establish causation.
 
-This does not contradict the outlined columns. The heatmap shows that crop and oil prices moved in opposite directions in 2024–2025; the ANOVA addresses averages across 25 years. It does not establish that the averages are identical or measure correlation.
-
-The test is exploratory: extreme changes, dependence between years, and departures from its assumptions about residuals can affect the results.
-
-**Takeaway.** Cocoa and Robusta surged in 2024, followed by a particularly large Arabica increase in 2025, while average crude oil fell in both years. These recent contrasts are clear even though the ANOVA does not detect differences among long-term average annual changes. **Looking only at averages would miss the timing and size of these recent crop-price increases.** Neither the heatmap nor the ANOVA establishes their causes.
 
 ::: section-header
 [03]{.section-number}
