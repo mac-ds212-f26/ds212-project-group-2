@@ -386,10 +386,9 @@ coffee_label_2025 <- sprintf(
 [2.2]{.section-number}
 
 ##Oil swings far more than metals, but the 2000s lifted all three real prices
+:::
 
 **Crude oil dominates the long-run picture, with two huge spikes (the 1970s oil shocks and 2008) separated by a decade-long collapse after 1980.** Industrial metals were flat to falling in real terms for decades, then surged in the 2000s alongside Chinese demand. Precious metals rose in the late 1970s, faded, and have climbed sharply again since the mid-2000s. We now rescale the vertical axis to compare proportional moves and check how prices behaved around recessions.
-
-
 
 ```{r}
 #| include: false
@@ -488,16 +487,12 @@ p2
 
 **On a log scale, equal distances mean equal percentage changes, so the three series become directly comparable.** In the 2008–09 and 2020 recessions, all three fell, with oil dropping most. Precious metals behave differently: they held up or rose in several downturns, consistent with their role as a safe haven. The 1974–75 recession is the exception for oil, which stayed high after the 1973 embargo. We next examine whether these differences show up in average annual changes across the full period.
 
-
-
-##  {.section-title}
-
-**
+## Cocoa and coffee surged in 2024–2025 while average crude oil fell {.section-title}
 
 ::: chart-header
-**
+**Annual Nominal Price Changes: Cocoa, Coffee, and Crude Oil (2000–2025)**
 
-[]{.chart-subtitle}
+[Percentage change from the previous year; black outlines highlight 2024–2025.]{.chart-subtitle}
 :::
 
 ```{r}
