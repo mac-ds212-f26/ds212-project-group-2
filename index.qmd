@@ -601,7 +601,7 @@ The largest crop increases occurred at different times, but both years show the 
 ::: chart-header
 **Did These Recent Contrasts Also Appear in Long-Term Averages?**
 
-ANOVA compares average annual changes across cocoa, Arabica, Robusta, and average crude oil, using 2001–2025.{.chart-subtitle}
+## ANOVA compares average annual changes across cocoa, Arabica, Robusta, and average crude oil, using 2001–2025.{.chart-subtitle}
 :::
 
 We use **analysis of variance (ANOVA)** to compare the four commodities’ average annual percentage changes across 2001–2025, accounting for differences between years. This provides long-term context rather than testing the 2024–2025 spikes themselves.
