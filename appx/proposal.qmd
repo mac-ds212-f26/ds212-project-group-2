@@ -1,5 +1,81 @@
 ---
-title: "Proposal"
+title: "Sunny Side Egg"
 ---
 
-Your proposal go here.
+## Description
+
+> We wanted to explore the CMO dataset to understand the relationship between different commodities of various countries overtime, potentially exploring forecasting models for price prediction.
+
+## Library Used
+
+```{r}
+library(tidyverse)
+library(janitor)
+library(vars)
+library(tseries)
+library(conflicted)
+library(this.path)
+
+conflicts_prefer(dplyr::select)
+
+# this will make sure the dataset loads properly
+setwd(this.path::this.dir())
+```
+
+## Reasoning
+
+### Research Questions
+
+> Matin: What is the effect of fertilizers price on jasmine rice in the south east asian region?
+
+> Jospeh: To understand the price changes of arabica, cocoa, robusta with regards to macroeconomic state of the world!
+
+> Ari: To understand the effects of crude oil prices impact different groups of commodities in terms of price or price projections.
+
+### Reason for Exploration
+
+> Group interests in the idea of how macroeconomics affects the world we live in, and our daily lives in regards to food materials.
+
+### Communication Policy
+
+> We have created a google chat, and we will be meeting every Thursday weekly at 3-4PM for overseeing process.
+
+### Roles
+
+> Matin: technical assistant and main person of contact; will talk with Amin and preceptors
+
+> Ari: technical lead
+
+> Joseph: Team Leader
+
+### Conflict Resolution
+
+> We will adapt to any sudden changes, and if anyone needs help we would offer replacement tasks.
+> Accomodation is key in our group, and we will periodically checkup with each group members with their assigned tasks.
+
+## Implementation Plan
+
+> Ch1: Everyone comes up with a research question and initial plan or visualization so that we can vote on which is the best paths.
+
+## Data
+
+### Import
+
+```{r}
+CMO_AnnualPrice <- read_csv("../data/raw/CMO-AnnualPrice.csv")
+CMO_AnnualPrice_Real <- read_csv("../data/raw/CMO-AnnualPriceReal.csv")
+```
+
+> CMO: Commodity Markets Output
+
+### Data Cleaning
+
+```{r}
+CMO_AnnualPrice <- CMO_AnnualPrice[-c(67:77), ] # dropping the empty rows
+
+cmo_clean <- CMO_AnnualPrice_Real %>%
+  select(-starts_with("...")) %>%
+  mutate(across(where(is.character), ~na_if(., "…"))) %>%
+  mutate(across(-Year, as.numeric)) %>%
+  clean_names()
+```

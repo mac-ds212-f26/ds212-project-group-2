@@ -1,0 +1,218 @@
+---
+title: "Cocoa, Coffee, and Average Crude Oil"
+author:
+  - Joseph Saputra
+format: html
+date: "2026-10-23"
+description: "Comparing annual price changes in cocoa, Arabica, Robusta, and average crude oil."
+execute:
+  echo: false
+  message: false
+---
+
+## Did cocoa and coffee prices follow average crude oil?
+
+We compare annual percentage changes in cocoa, Arabica, Robusta, and average crude oil prices from 2000 to 2025 using the World Bank's [Commodity Price Data](https://www.worldbank.org/en/research/commodity-markets). The selected CSV contains nominal prices.
+
+Each heatmap cell compares a commodity's price with the previous year. Red indicates an increase and blue indicates a decrease. Colors saturate at ±50%, while labels show the actual changes.
+
+```{r}
+library(tidyverse)
+
+# Import the data and recognize missing-value symbols
+cmo_raw <- read_csv(
+  "../data/raw/CMO-AnnualPriceReal.csv",
+  na = c("", "NA", "…", "..."),
+  name_repair = "unique_quiet",
+  show_col_types = FALSE
+)
+
+# Keep the relevant columns and years
+cmo_prices <- cmo_raw %>%
+  dplyr::select(
+    year = Year,
+    Cocoa,
+    Arabica = `Coffee, Arabica`,
+    Robusta = `Coffee, Robusta`,
+    `Average crude oil` = `Crude oil, average`
+  ) %>%
+  dplyr::filter(year >= 2000, year <= 2025) %>%
+  arrange(year)
+
+# Create one row per commodity and year
+heatmap_prices <- cmo_prices %>%
+  pivot_longer(
+    cols = -year,
+    names_to = "commodity",
+    values_to = "price"
+  )
+
+# Calculate annual percentage changes
+oil_changes <- heatmap_prices %>%
+  group_by(commodity) %>%
+  arrange(year, .by_group = TRUE) %>%
+  mutate(
+    previous_price = dplyr::lag(price),
+    annual_change = 100 * (price - previous_price) / previous_price
+  ) %>%
+  ungroup()
+
+# Prepare labels, text colors, and row order
+oil_changes <- oil_changes %>%
+  mutate(
+    change_label = if_else(
+      is.na(annual_change),
+      "—",
+      paste0(round(annual_change), "%")
+    ),
+    text_color = if_else(
+      abs(annual_change) >= 40,
+      "white",
+      "black",
+      missing = "black"
+    ),
+    commodity = factor(
+      commodity,
+      levels = c(
+        "Average crude oil",
+        "Robusta",
+        "Arabica",
+        "Cocoa"
+      )
+    )
+  )
+```
+
+```{r}
+#| label: commodity-heatmap
+#| fig-width: 13
+#| fig-height: 4.5
+#| fig-align: center
+#| out-width: "100%"
+#| fig-alt: "Heatmap of annual percentage changes in nominal cocoa, Arabica, Robusta, and average crude oil prices from 2000 to 2025. Red indicates increases and blue indicates decreases. Colors saturate at minus and plus 50 percent, while labels show actual values."
+
+ggplot(oil_changes, aes(x = year, y = commodity)) +
+
+  # Draw cells with black borders
+  geom_tile(
+    aes(fill = annual_change),
+    color = "black",
+    linewidth = 0.4
+  ) +
+
+  # Add the percentage labels
+  geom_text(
+    aes(label = change_label, color = text_color),
+    size = 3,
+    fontface = "bold"
+  ) +
+  scale_color_identity() +
+
+  # Set the colors and cap their intensity
+  scale_fill_gradient2(
+    low = "#2166AC",
+    mid = "white",
+    high = "#B2182B",
+    midpoint = 0,
+    limits = c(-50, 50),
+    oob = scales::oob_squish,
+    breaks = c(-50, -25, 0, 25, 50),
+    labels = c("≤−50%", "−25%", "0%", "+25%", "≥+50%"),
+    na.value = "grey85",
+    name = "Annual change"
+  ) +
+
+  # Show the complete selected timeline
+  scale_x_continuous(
+    breaks = seq(2000, 2025, 5),
+    limits = c(1999.5, 2025.5),
+    expand = expansion(mult = 0)
+  ) +
+
+  # Add the chart text
+  labs(
+    title = "Recent cocoa and coffee gains contrast with falling oil prices",
+    subtitle = "Annual price changes, 2000–2025",
+    x = NULL,
+    y = NULL,
+    caption = paste(
+      "Source: World Bank Commodity Price Data (Pink Sheet)",
+      "Colors saturate at ±50%; labels show actual percentage changes.",
+      "Grey / — = change unavailable; 2000 has no previous year in the selected data.",
+      sep = "\n"
+    )
+  ) +
+
+  # Format and center the chart
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid = element_blank(),
+    legend.position = "bottom",
+    legend.key.width = grid::unit(1.3, "cm"),
+    axis.text.y = element_text(face = "bold"),
+    plot.title.position = "plot",
+    plot.caption.position = "plot",
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5),
+    plot.caption = element_text(hjust = 0.5)
+  )
+```
+
+The clearest recent divergence occurs in 2024: cocoa rose about **123%** and Robusta rose **68%**, while average crude oil fell **3%**. Arabica's largest increase followed in 2025, at approximately **51%**, while oil fell another **14%**.
+
+But these recent differences do not necessarily describe the relationship across the whole period. To assess that broader pattern, we calculate **Pearson correlations between annual percentage changes**.
+
+## How closely did the annual changes move together?
+
+Pearson's correlation ranges from −1 to +1. Positive values indicate that larger oil changes tend to accompany larger commodity changes; negative values indicate an opposite tendency. Values near zero indicate little straight-line association.
+
+The calculation uses 25 paired annual changes, covering 2001–2025. It uses the original values, and not the capped heatmap colors.
+
+```{r}
+# Put each commodity's annual changes in a separate column
+changes_wide <- oil_changes %>%
+  dplyr::select(year, commodity, annual_change) %>%
+  pivot_wider(
+    names_from = commodity,
+    values_from = annual_change
+  )
+
+# Calculate each commodity's correlation with average crude oil
+oil_correlations <- changes_wide %>%
+  dplyr::summarise(
+    Cocoa = cor(
+      Cocoa,
+      `Average crude oil`,
+      use = "complete.obs"
+    ),
+    Arabica = cor(
+      Arabica,
+      `Average crude oil`,
+      use = "complete.obs"
+    ),
+    Robusta = cor(
+      Robusta,
+      `Average crude oil`,
+      use = "complete.obs"
+    )
+  ) %>%
+  pivot_longer(
+    cols = everything(),
+    names_to = "Commodity",
+    values_to = "Pearson correlation"
+  )
+
+knitr::kable(
+  oil_correlations,
+  digits = 2,
+  caption = "Correlation with average crude oil's annual percentage changes, 2001–2025."
+)
+```
+
+Cocoa has a weak negative correlation of −0.15 with oil. Arabica and Robusta have moderate positive correlations of 0.41 and 0.50, respectively. Coffee's annual changes therefore show more overall alignment with oil than cocoa's, despite the recent divergence.
+
+## Takeaway
+
+The relationship differs by commodity. Coffee shows a moderate positive association with average crude oil across the full period, while cocoa's association is weak. However, their largest recent increases occurred while oil prices were falling.
+
+The 2024–2025 cocoa and coffee price spikes occurred while average crude oil prices fell, despite coffee’s moderate positive correlation with oil across the full period. This shows that the recent spikes departed from the broader coffee–oil pattern. The correlations describe association; they do not establish oil’s causal influence.
