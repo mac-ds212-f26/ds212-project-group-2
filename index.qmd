@@ -6,6 +6,8 @@ format:
     css: style.css
 ---
 
+{{< video https://www.youtube.com/watch?v=H5VIqN5Jxlc&feature=youtu.be >}}
+
 ```{r}
 #| label: setup
 #| include: false
@@ -58,6 +60,7 @@ ts_data <- ts(
 
 var_model <- VAR(ts_data, p = 2, type = "both")
 ```
+
 ::: section-header
 [01]{.section-number}
 
@@ -301,12 +304,6 @@ Through this, we can now take a peek into what kind of relationships we can find
 #| message: false
 #| warning: false
 
-library(dplyr)
-library(tidyr)
-library(ggplot2)
-
-# Shared data and styling ------------------------------------------------
-
 industrial <- c("copper","tin","lead","zinc","nickel")
 precious   <- c("gold","silver","platinum")
 
@@ -352,9 +349,6 @@ theme_picture <- theme_minimal(base_size = 13) +
     legend.text = element_text(size = 11.5),
     plot.margin = margin(15, 20, 15, 20)
   )
-
-#plot 1
-
 p1 <- ggplot(dat_long, aes(year, value, colour = name)) +
   geom_line(linewidth = .9) +
   scale_colour_manual(values = series_colours, name = NULL) +
@@ -364,8 +358,6 @@ p1 <- ggplot(dat_long, aes(year, value, colour = name)) +
     subtitle = "Inflation-adjusted price index (2010 = 100).",
     caption = "Source: World Bank Commodity Markets") +
   theme_picture
-
-# plot 2
 
 recessions <- data.frame(
   start = c(1974, 1981, 1991, 2008, 2020),
@@ -395,8 +387,6 @@ p2
 
 **On a log scale, equal distances mean equal percentage changes, so the three series become directly comparable.** In the 2008–09 and 2020 recessions, all three fell, with oil dropping most. Precious metals behave differently: they held up or rose in several downturns, consistent with their role as a safe haven. The 1974–75 recession is the exception for oil, which stayed high after the 1973 embargo. We next examine whether these differences show up in average annual changes across the full period.
 
-
-
 ::: subsection-header
 [2.2]{.section-number}
 
@@ -409,7 +399,6 @@ p2
 #| label: coffee-oil-preparation
 #| include: false
 
-# Select the four commodities and the study period
 coffee_prices <- valid_real %>%
   dplyr::filter(
     year_num >= 2000,
@@ -433,7 +422,6 @@ coffee_prices <- valid_real %>%
     )
   )
 
-# Calculate changes from the previous year within each commodity
 coffee_changes <- coffee_prices %>%
   group_by(commodity) %>%
   arrange(year, .by_group = TRUE) %>%
@@ -443,7 +431,6 @@ coffee_changes <- coffee_prices %>%
   ) %>%
   ungroup()
 
-# Prepare the heatmap's row order and labels
 coffee_changes <- coffee_changes %>%
   mutate(
     commodity = factor(
@@ -469,7 +456,6 @@ coffee_changes <- coffee_changes %>%
     )
   )
 
-# Arrange each commodity's changes in a separate column
 coffee_changes_wide <- coffee_changes %>%
   dplyr::select(year, commodity, annual_change) %>%
   pivot_wider(
@@ -477,14 +463,12 @@ coffee_changes_wide <- coffee_changes %>%
     values_from = annual_change
   )
 
-# Extract the highlighted years
 coffee_2024 <- coffee_changes_wide %>%
   dplyr::filter(year == 2024)
 
 coffee_2025 <- coffee_changes_wide %>%
   dplyr::filter(year == 2025)
 
-# Create the graph's callout labels
 coffee_label_2024 <- sprintf(
   "2024\nCocoa +%.0f%%; oil %.0f%%",
   coffee_2024[["Cocoa"]],
@@ -501,7 +485,7 @@ coffee_label_2025 <- sprintf(
 ::: chart-header
 **Two Years, Different Crop Spikes—and Falling Oil Prices**
 
-[Read down the outlined 2024 and 2025 columns. Red indicates an increase; blue indicates a decrease. All years use the same uncapped color scale.]{.chart-subtitle}
+## Read down the outlined 2024 and 2025 columns. Red indicates an increase; blue indicates a decrease. All years use the same uncapped color scale.{.chart-subtitle}
 :::
 
 ```{r}
@@ -515,23 +499,15 @@ coffee_label_2025 <- sprintf(
 #| fig-alt: "Heatmap of annual nominal price changes from 2000 to 2025. Black outlines highlight 2024 and 2025. Arrows identify cocoa's 123 percent increase in 2024 and Arabica's 51 percent increase in 2025, while average crude oil fell by 3 and 14 percent respectively. All years use the same uncapped color scale."
 
 ggplot(coffee_changes, aes(x = year, y = row_position)) +
-
-  # Draw all cells using the same color scale
   geom_tile(
     aes(fill = annual_change),
     color = "black",
-    linewidth = 0.3
-  ) +
-
-  # Outline both highlighted years
+    linewidth = 0.3) +
   geom_tile(
     data = dplyr::filter(coffee_changes, year >= 2024),
     fill = NA,
     color = "black",
-    linewidth = 1
-  ) +
-
-  # Display every available percentage change
+    linewidth = 1) +
   geom_text(
     aes(label = change_label, color = text_color),
     size = 3,
@@ -539,7 +515,6 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
   ) +
   scale_color_identity() +
 
-  # Explain the two highlighted years
   annotate(
     "text",
     x = c(2015, 2022),
@@ -550,7 +525,6 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
     lineheight = 1.1
   ) +
 
-  # Point to the outlined columns
   annotate(
     "segment",
     x = c(2017, 2023.5),
@@ -564,7 +538,6 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
     )
   ) +
 
-  # Use the observed changes without capping the colors
   scale_fill_gradient2(
     low = "#2166AC",
     mid = "white",
@@ -581,7 +554,6 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
     expand = expansion(mult = 0)
   ) +
 
-  # Leave space above the cells for the callouts
   scale_y_continuous(
     breaks = 1:4,
     labels = c(
@@ -629,7 +601,7 @@ The largest crop increases occurred at different times, but both years show the 
 ::: chart-header
 **Did These Recent Contrasts Also Appear in Long-Term Averages?**
 
-[ANOVA compares average annual changes across cocoa, Arabica, Robusta, and average crude oil, using 2001–2025.]{.chart-subtitle}
+ANOVA compares average annual changes across cocoa, Arabica, Robusta, and average crude oil, using 2001–2025.{.chart-subtitle}
 :::
 
 We use **analysis of variance (ANOVA)** to compare the four commodities’ average annual percentage changes across 2001–2025, accounting for differences between years. This provides long-term context rather than testing the 2024–2025 spikes themselves.
@@ -639,7 +611,6 @@ We use **analysis of variance (ANOVA)** to compare the four commodities’ avera
 #| echo: false
 #| message: false
 
-# Keep years with changes available for all four commodities
 coffee_anova_data <- coffee_changes_wide %>%
   dplyr::filter(year >= 2001, year <= 2025) %>%
   drop_na(Cocoa, Arabica, Robusta, `Average crude oil`) %>%
@@ -656,7 +627,6 @@ coffee_anova_data <- coffee_changes_wide %>%
     )
   )
 
-# Compare commodity averages while accounting for year
 coffee_anova_model <- stats::aov(
   annual_change ~ year_group + commodity,
   data = coffee_anova_data
@@ -664,17 +634,14 @@ coffee_anova_model <- stats::aov(
 
 coffee_anova_results <- stats::anova(coffee_anova_model)
 
-# Extract the test of differences among commodity averages
 coffee_anova_f <- coffee_anova_results["commodity", "F value"]
 coffee_anova_p <- coffee_anova_results["commodity", "Pr(>F)"]
 
-# Calculate each commodity's average annual change
 coffee_commodity_means <- coffee_anova_data %>%
   group_by(commodity) %>%
   dplyr::summarise(mean_change = mean(annual_change)) %>%
   ungroup()
 
-# Apply the same appearance to both tables
 style_coffee_table <- function(table) {
   table %>%
     cols_align(align = "left", columns = 1) %>%
@@ -700,7 +667,6 @@ style_coffee_table <- function(table) {
     )
 }
 
-# Display the average annual changes
 coffee_commodity_means %>%
   gt() %>%
   cols_label(
@@ -729,7 +695,6 @@ Across the full period, average annual increases ranged from approximately **7.2
 #| echo: false
 #| message: false
 
-# Prepare the full ANOVA breakdown
 coffee_anova_table <- coffee_anova_results %>%
   as.data.frame() %>%
   tibble::rownames_to_column("source") %>%
@@ -749,7 +714,6 @@ coffee_anova_table <- coffee_anova_results %>%
     )
   )
 
-# Highlight the row that answers our question
 coffee_anova_table %>%
   gt() %>%
   cols_label(
@@ -788,7 +752,6 @@ coffee_anova_table %>%
 
 The bold Commodity row **(F = 0.19; p = 0.902)** shows **insufficient evidence that the four long-term average annual changes differed; it does not prove they were equal.** Meanwhile, the heatmap highlights cocoa and Robusta’s 2024 surges and Arabica’s 2025 jump while oil fell in both years. Long-term averages can hide sharp differences in individual years. The ANOVA is exploratory, may be affected by extreme changes and dependence between years, and does not test correlation or establish causation.
 
-
 ::: section-header
 [03]{.section-number}
 
@@ -800,7 +763,7 @@ Commodities do not move in isolation, when one rises, input and transport costs 
 ::: chart-header
 **Historical Real Price of Thai 5% Broken Rice**
 
-[Inflation-adjusted price ($/mt) over time, showing long-run drift and sharp supply-shock spikes.]{.chart-subtitle}
+## Inflation-adjusted price ($/mt) over time, showing long-run drift and sharp supply-shock spikes.{.chart-subtitle}
 :::
 
 ```{r}
@@ -1078,7 +1041,7 @@ ggplot(irf_oil_df, aes(x = year_after_shock, y = estimate)) +
     plot.margin = margin(10, 14, 6, 8))
 ```
 
-This shows that, altogether, commodity markets behave as a connected system. Specifically, oil and fertilizer manipulates food production, pushing rice higher after shocks, while real world price reversion and annual data limites mean the forecast is best read as a directional guide, not an accurate informed prediction.
+This shows that, altogether, commodity markets behave as a connected system. Specifically, oil and fertilizer manipulates food production, pushing rice higher after shocks, while real world price reversion and annual data limits mean the forecast is best read as a directional guide, not an accurate informed prediction.
 
 ::: section-header
 [04]{.section-number}
@@ -1221,7 +1184,8 @@ ggplot() +
     axis.text = element_text(color = "#333333", size = 10.5),
     panel.grid.minor = element_blank(),
     panel.grid.major.x = element_blank(),
-    panel.grid.major.y = element_line(color = "#E5E2DC", linewidth = 0.5),
     plot.margin = margin(6, 12, 4, 6)
   )
 ```
+
+The market moves in synchronized waves rather than just one commodity against another. Therefore, we can conclude that rather all the commodities moving randomly, they all surge and plunge together, where macroeconomic forces pulls everything together in the same direction, and at the same time as well.
