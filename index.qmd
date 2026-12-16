@@ -8,6 +8,15 @@ format:
 
 {{< video https://www.youtube.com/watch?v=H5VIqN5Jxlc&feature=youtu.be >}}
 
+```{=html}
+<iframe
+  src="https://docs.google.com/presentation/d/14ySFykfioCeKVCimeiV18BpzKYweXvC_4VXtOQWilHw/embed?start=false&loop=false&delayms=3000"
+  title="World Commodities Exploration slides"
+  style="width: 100%; aspect-ratio: 16 / 9; border: 0;"
+  allowfullscreen>
+</iframe>
+```
+
 ```{r}
 #| label: setup
 #| include: false
