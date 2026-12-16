@@ -1,0 +1,57 @@
+---
+title: "Ari Cohen EDAl"
+---
+
+
+```{r}
+library (tidyverse)
+library (stringr)
+library (dplyr)
+library (purrr)
+library (FAOSTAT)
+library (broom)
+library (janitor)
+library (fable)
+```
+
+# Data Import
+```{r}
+CMO_AnnualPrice_Real <- read_csv("../data/raw/CMO-AnnualPriceReal.csv")
+# CMO_AnnualPrice (nominal) isn't needed anymore. Keep it only if you want a nominal comparison.
+```
+
+## Data Cleaning
+```{r}
+industrial <- c("copper","tin","lead","zinc","nickel")
+precious   <- c("gold","silver","platinum")
+
+dat <- CMO_AnnualPrice_Real %>%
+  clean_names() %>%
+  slice(1:66) %>%
+  rename(year = 1) %>%
+  mutate(year = as.numeric(year)) %>%
+  mutate(across(c(all_of(c(industrial, precious)), crude_oil_average), ~ .x / .x[year == 2010] * 100)) %>%
+  mutate(
+    industrial_idx = rowMeans(across(all_of(industrial))),
+    precious_idx   = rowMeans(across(all_of(precious)))
+  ) %>%
+  select(year, industrial_idx, precious_idx, oil = crude_oil_average)
+```
+
+
+
+## Models
+```{r}
+summary(lm(d_industrial_idx ~ d_oil, data = growth))
+summary(lm(d_precious_idx   ~ d_oil, data = growth))
+```
+
+
+```{r}
+library(DataExplorer)
+```
+
+```{r}
+create_report(CMO_AnnualPrice, y = "Crude oil, average")
+  
+```
