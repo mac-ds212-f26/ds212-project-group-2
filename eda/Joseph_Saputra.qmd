@@ -1,14 +1,5 @@
 ---
-title: "Exploring Cocoa and Coffee Prices"
-subtitle: "Individual EDA — COMP/STAT 212"
-author: "Joseph Saputra"
-date: "2026-12-03"
-format:
-  html:
-    toc: true
-    code-fold: false
-execute:
-  message: false
+title: "Joseph Saputra EDA"
 ---
 
 # Purpose

@@ -1,5 +1,5 @@
 ---
-title: "Sunny Side Egg"
+title: "Proposal"
 ---
 
 ## Description
