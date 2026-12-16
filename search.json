@@ -1,13 +1,115 @@
 [
   {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "World Commodities Exploration",
+    "section": "",
+    "text": "During the Angkor Empire, trade was limited to essentials and select luxuries: the empire exported raw forest, wildlife, and agricultural goods while importing ceramics, textiles, and glassware. Everything else had to be produced locally or gone without. Today, industrialization and globalization have transformed Cambodia, and the rest of the world, into nodes in a dense, interconnected web of global commodities.\nSource: Open Trade Statistics (UN Comtrade) · Nominal USD, Antarctica omitted\nBecause global supply chains rely on shared energy, transport, and capital, price shifts in one market rarely stay contained. To trace these linkages, our analysis focuses on three guiding questions:\nGuiding Questions\nIn our exploration of commodities relationship, we will be using the World Bank Real Commodity Price Dataset. This allows us to look at all the different countries and their exported, imported commodities, helping us visualize the interconnecedness of the world.\nThrough this, we can now take a peek into what kind of relationships we can find from this dataset. To uncover, if commodities around the world are interconnected in some ways or another!\nCrude oil dominates the long-run picture, with two huge spikes (the 1970s oil shocks and 2008) separated by a decade-long collapse after 1980. Industrial metals were flat to falling in real terms for decades, then surged in the 2000s alongside Chinese demand. Precious metals rose in the late 1970s, faded, and have climbed sharply again since the mid-2000s. We now rescale the vertical axis to compare proportional moves and check how prices behaved around recessions.\nPrices tend to fall around global recessions, but oil takes the biggest hit\nOn a log scale, equal distances mean equal percentage changes, so the three series become directly comparable. In the 2008–09 and 2020 recessions, all three fell, with oil dropping most. Precious metals behave differently: they held up or rose in several downturns, consistent with their role as a safe haven. The 1974–75 recession is the exception for oil, which stayed high after the 1973 embargo. We next examine whether these differences show up in average annual changes across the full period.\nCocoa’s largest annual increase in our selected period occurred in 2024, while Arabica’s occurred in 2025. Average crude oil prices fell in both years. We highlight these contrasts below, then examine whether the commodities also differed in their average annual changes across the full period.\nSource: World Bank Commodity Price Data (Pink Sheet) · Nominal annual prices · Percentage changes calculated by the authors.\nThe largest crop increases occurred at different times, but both years show the same contrast: all three crop prices increased while average crude oil declined, especially when we look at the spikes in 2024 and 2025. These increases did not accompany rising oil prices. That observation alone does not identify their causes or rule out delayed effects from oil.\nWe use analysis of variance (ANOVA) to compare the four commodities’ average annual percentage changes across 2001–2025, accounting for differences between years. This provides long-term context rather than testing the 2024–2025 spikes themselves.\nAcross the full period, average annual increases ranged from approximately 7.2% for average crude oil to 12.0% for cocoa. These averages summarize years of both increases and decreases, so the sharp recent contrasts are less visible.\nThe bold Commodity row (F = 0.19; p = 0.902) shows insufficient evidence that the four long-term average annual changes differed; it does not prove they were equal. Meanwhile, the heatmap highlights cocoa and Robusta’s 2024 surges and Arabica’s 2025 jump while oil fell in both years. Long-term averages can hide sharp differences in individual years. The ANOVA is exploratory, may be affected by extreme changes and dependence between years, and does not test correlation or establish causation.\nCommodities do not move in isolation, when one rises, input and transport costs can pull others up with it. Focusing on Southeast Asian benchmark rice (a key proxy for Cambodia’s jasmine rice exports) alongside crude oil and urea fertilizer in a Vector Autoregression (VAR) model, we track historical price shifts, a 10-year forecast, and how an oil shock demonstrated via an IRF (impulse response function) ripples into rice.\nThis shows that, altogether, commodity markets behave as a connected system. Specifically, oil and fertilizer manipulates food production, pushing rice higher after shocks, while real world price reversion and annual data limits mean the forecast is best read as a directional guide, not an accurate informed prediction.\nAs a sanity check, of whether global commodities truly move as one single interconnected system, we ran a two way ANOVA (analysis of variance) on annual percentage price changes (for every single commodity) in the Pink Sheet dataset from 1961 - 2025. Comparing variation across years against variation across commodities isolates whether global macroeconomic shocks pull all markets in teh same direction at the same time.\nThe market moves in synchronized waves rather than just one commodity against another. Therefore, we can conclude that rather all the commodities moving randomly, they all surge and plunge together, where macroeconomic forces pulls everything together in the same direction, and at the same time as well.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Sonny Side Egg</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#are-all-commodities-interconnected",
+    "href": "index.html#are-all-commodities-interconnected",
+    "title": "World Commodities Exploration",
+    "section": "Are all commodities interconnected?",
+    "text": "Are all commodities interconnected?",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Sonny Side Egg</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#world-bank-cmo-database",
+    "href": "index.html#world-bank-cmo-database",
+    "title": "World Commodities Exploration",
+    "section": "World Bank CMO Database",
+    "text": "World Bank CMO Database",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Sonny Side Egg</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#oil-swings-far-more-than-metals-but-the-2000s-lifted-all-three-real-prices",
+    "href": "index.html#oil-swings-far-more-than-metals-but-the-2000s-lifted-all-three-real-prices",
+    "title": "World Commodities Exploration",
+    "section": "Oil swings far more than metals, but the 2000s lifted all three real prices",
+    "text": "Oil swings far more than metals, but the 2000s lifted all three real prices",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Sonny Side Egg</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#cocoa-and-coffee-surged-in-20242025-while-average-crude-oil-fell",
+    "href": "index.html#cocoa-and-coffee-surged-in-20242025-while-average-crude-oil-fell",
+    "title": "World Commodities Exploration",
+    "section": "Cocoa and coffee surged in 2024–2025 while average crude oil fell",
+    "text": "Cocoa and coffee surged in 2024–2025 while average crude oil fell",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Sonny Side Egg</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#read-down-the-outlined-2024-and-2025-columns.-red-indicates-an-increase-blue-indicates-a-decrease.-all-years-use-the-same-uncapped-color-scale.",
+    "href": "index.html#read-down-the-outlined-2024-and-2025-columns.-red-indicates-an-increase-blue-indicates-a-decrease.-all-years-use-the-same-uncapped-color-scale.",
+    "title": "World Commodities Exploration",
+    "section": "Read down the outlined 2024 and 2025 columns. Red indicates an increase; blue indicates a decrease. All years use the same uncapped color scale.",
+    "text": "Read down the outlined 2024 and 2025 columns. Red indicates an increase; blue indicates a decrease. All years use the same uncapped color scale.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Sonny Side Egg</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#anova-compares-average-annual-changes-across-cocoa-arabica-robusta-and-average-crude-oil-using-20012025.",
+    "href": "index.html#anova-compares-average-annual-changes-across-cocoa-arabica-robusta-and-average-crude-oil-using-20012025.",
+    "title": "World Commodities Exploration",
+    "section": "ANOVA compares average annual changes across cocoa, Arabica, Robusta, and average crude oil, using 2001–2025.",
+    "text": "ANOVA compares average annual changes across cocoa, Arabica, Robusta, and average crude oil, using 2001–2025.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Sonny Side Egg</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#inflation-adjusted-price-mt-over-time-showing-long-run-drift-and-sharp-supply-shock-spikes.",
+    "href": "index.html#inflation-adjusted-price-mt-over-time-showing-long-run-drift-and-sharp-supply-shock-spikes.",
+    "title": "World Commodities Exploration",
+    "section": "Inflation-adjusted price ($/mt) over time, showing long-run drift and sharp supply-shock spikes.",
+    "text": "Inflation-adjusted price ($/mt) over time, showing long-run drift and sharp supply-shock spikes.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Sonny Side Egg</span>"
+    ]
+  },
+  {
     "objectID": "eda/eda-member1.html",
     "href": "eda/eda-member1.html",
-    "title": "Member 1 First Name & Last Name Initial",
+    "title": "Ikareach Kimhor (Matin)",
     "section": "",
-    "text": "Your exploratory data analysis of the team datasets go here.",
+    "text": "Library Used\nCode\nlibrary(tidyverse)\nlibrary(janitor)\nlibrary(vars)\nlibrary(tseries)\nlibrary(conflicted)\nlibrary(visdat)\nlibrary(SmartEDA)\nlibrary(DataExplorer)\n\nconflicts_prefer(dplyr::select)\n\n# this will make sure the dataset loads properly\nsetwd(this.path::this.dir())",
     "crumbs": [
       "EDA",
-      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Member 1 First Name & Last Name Initial</span>"
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Ikareach Kimhor (Matin)</span>"
+    ]
+  },
+  {
+    "objectID": "eda/eda-member1.html#import",
+    "href": "eda/eda-member1.html#import",
+    "title": "Ikareach Kimhor (Matin)",
+    "section": "Import",
+    "text": "Import\n\n\nCode\nCMO_AnnualPrice &lt;- read_csv(\"../data/raw/CMO-AnnualPrice.csv\")\nCMO_AnnualPrice_Real &lt;- read_csv(\"../data/raw/CMO-AnnualPriceReal.csv\")",
+    "crumbs": [
+      "EDA",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Ikareach Kimhor (Matin)</span>"
+    ]
+  },
+  {
+    "objectID": "eda/eda-member1.html#data-cleaning",
+    "href": "eda/eda-member1.html#data-cleaning",
+    "title": "Ikareach Kimhor (Matin)",
+    "section": "Data Cleaning",
+    "text": "Data Cleaning\n\n\nCode\nCMO_AnnualPrice &lt;- CMO_AnnualPrice[-c(67:77), ]\n\ncmo_clean &lt;- CMO_AnnualPrice_Real %&gt;%\n  select(-starts_with(\"...\")) %&gt;%\n  mutate(across(where(is.character), ~na_if(., \"…\"))) %&gt;%\n  mutate(across(-Year, as.numeric)) %&gt;%\n  clean_names()",
+    "crumbs": [
+      "EDA",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Ikareach Kimhor (Matin)</span>"
     ]
   },
   {
@@ -24,12 +126,56 @@
   {
     "objectID": "eda/eda-member3.html",
     "href": "eda/eda-member3.html",
-    "title": "Member 3 First Name & Last Name Initial",
+    "title": "Exploring Cocoa and Coffee Prices",
     "section": "",
-    "text": "Your exploratory data analysis of the team datasets go here.",
+    "text": "Purpose\nCoffee and chocolate are everyday purchases, but the prices of their raw ingredients can change sharply. In this EDA, I explore annual inflation-adjusted prices for cocoa, Arabica coffee, and Robusta coffee from 2000 to 2025. I use dataReporter to check data quality and explore distributions, then use time plots to examine changes over time.\nMy questions are:",
     "crumbs": [
       "EDA",
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Member 3 First Name & Last Name Initial</span>"
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Exploring Cocoa and Coffee Prices</span>"
+    ]
+  },
+  {
+    "objectID": "eda/eda-member3.html#coverage-missing-values-and-duplicate-years",
+    "href": "eda/eda-member3.html#coverage-missing-values-and-duplicate-years",
+    "title": "Exploring Cocoa and Coffee Prices",
+    "section": "Coverage, missing values, and duplicate years",
+    "text": "Coverage, missing values, and duplicate years\n\ncoverage &lt;- cmo_prices %&gt;%\n  dplyr::summarise(\n    observations = n(),\n    first_year = min(year),\n    last_year = max(year),\n    unique_years = n_distinct(year)\n  )\n\nknitr::kable(coverage, caption = \"Coverage of the selected price data\")\n\n\nCoverage of the selected price data\n\n\nobservations\nfirst_year\nlast_year\nunique_years\n\n\n\n\n26\n2000\n2025\n26\n\n\n\n\nmissing_values &lt;- cmo_prices %&gt;%\n  dplyr::summarise(across(everything(), ~ sum(is.na(.)))) %&gt;%\n  pivot_longer(\n    cols = everything(),\n    names_to = \"variable\",\n    values_to = \"missing_values\"\n  )\n\nknitr::kable(missing_values, caption = \"Missing values after cleaning\")\n\n\nMissing values after cleaning\n\n\nvariable\nmissing_values\n\n\n\n\nyear\n0\n\n\ncocoa\n0\n\n\ncoffee_arabica\n0\n\n\ncoffee_robusta\n0\n\n\n\n\ncmo_prices %&gt;%\n  count(year) %&gt;%\n  filter(n &gt; 1)\n\n# A tibble: 0 × 2\n# ℹ 2 variables: year &lt;dbl&gt;, n &lt;int&gt;\n\n\nThere are 26 observations covering every year from 2000 through 2025. The selected data have no duplicate years or missing prices, so no missing-price imputation is needed. These checks apply to the selected variables and years; other commodities in the original file may have missing values.",
+    "crumbs": [
+      "EDA",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Exploring Cocoa and Coffee Prices</span>"
+    ]
+  },
+  {
+    "objectID": "eda/eda-member3.html#automated-checks-with-datareporter",
+    "href": "eda/eda-member3.html#automated-checks-with-datareporter",
+    "title": "Exploring Cocoa and Coffee Prices",
+    "section": "Automated checks with dataReporter",
+    "text": "Automated checks with dataReporter\n\n# Check price variables; year is a time identifier.\ndataReporter::check(cmo_prices %&gt;% select(-year))\n\n$cocoa\n$cocoa$identifyMissing\nNo problems found.\n$cocoa$identifyOutliers\nNote that the following possible outlier values were detected: 1.14, 1.4, 6.37, 6.72.\n\n$coffee_arabica\n$coffee_arabica$identifyMissing\nNo problems found.\n$coffee_arabica$identifyOutliers\nNote that the following possible outlier values were detected: 7.29.\n\n$coffee_robusta\n$coffee_robusta$identifyMissing\nNo problems found.\n$coffee_robusta$identifyOutliers\nNote that the following possible outlier values were detected: 3.84, 4.19.\n\n# Also check directly for zero or negative prices.\ncmo_prices %&gt;%\n  filter(cocoa &lt;= 0 | coffee_arabica &lt;= 0 | coffee_robusta &lt;= 0)\n\n# A tibble: 0 × 4\n# ℹ 4 variables: year &lt;dbl&gt;, cocoa &lt;dbl&gt;, coffee_arabica &lt;dbl&gt;,\n#   coffee_robusta &lt;dbl&gt;\n\n\nAll selected prices are positive. dataReporter flags cocoa prices of 1.14, 1.40, 6.37, and 6.72; Arabica’s price of 7.29; and Robusta prices of 3.84 and 4.19 as possible outliers. I retain these observations because unusual prices are relevant to our research questions, and an automated flag does not establish that a value is incorrect.",
+    "crumbs": [
+      "EDA",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Exploring Cocoa and Coffee Prices</span>"
+    ]
+  },
+  {
+    "objectID": "eda/eda-member3.html#explore-distributions-with-datareporter",
+    "href": "eda/eda-member3.html#explore-distributions-with-datareporter",
+    "title": "Exploring Cocoa and Coffee Prices",
+    "section": "Explore distributions with dataReporter",
+    "text": "Explore distributions with dataReporter\n\ndataReporter::visualize(cmo_prices %&gt;% select(-year))\n\n\n\n\nDistributions of the three annual real-price series, 2000–2025.\n\n\n\n\n\n# Summarize cocoa with the package used for this EDA.\ndataReporter::summarize(cmo_prices$cocoa)\n\n$variableType\nVariable type: numeric\n$countMissing\nNumber of missing obs.: 0 (0 %)\n$uniqueValues\nNumber of unique values: 24\n$centralValue\nMedian: 2.3\n$quartiles\n1st and 3rd quartiles: 2.06; 2.87\n$minMax\nMin. and max.: 1.14; 6.72",
+    "crumbs": [
+      "EDA",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Exploring Cocoa and Coffee Prices</span>"
+    ]
+  },
+  {
+    "objectID": "eda/eda-member3.html#compare-the-three-commodities",
+    "href": "eda/eda-member3.html#compare-the-three-commodities",
+    "title": "Exploring Cocoa and Coffee Prices",
+    "section": "Compare the three commodities",
+    "text": "Compare the three commodities\n\n# One row per commodity and year makes comparisons easier.\ncmo_long &lt;- cmo_prices %&gt;%\n  rename(\n    Cocoa = cocoa,\n    `Arabica coffee` = coffee_arabica,\n    `Robusta coffee` = coffee_robusta\n  ) %&gt;%\n  pivot_longer(\n    cols = -year,\n    names_to = \"commodity\",\n    values_to = \"real_price\"\n  )\n\nprice_summary &lt;- cmo_long %&gt;%\n  group_by(commodity) %&gt;%\n  dplyr::summarise(\n    observations = n(),\n    minimum = min(real_price),\n    median = median(real_price),\n    mean = mean(real_price),\n    maximum = max(real_price),\n    standard_deviation = sd(real_price)\n  ) %&gt;%\n  ungroup()\n\nknitr::kable(\n  price_summary,\n  digits = 2,\n  caption = \"Annual real prices, 2000–2025 (2010 US dollars per kilogram)\"\n)\n\n\nAnnual real prices, 2000–2025 (2010 US dollars per kilogram)\n\n\n\n\n\n\n\n\n\n\n\ncommodity\nobservations\nminimum\nmedian\nmean\nmaximum\nstandard_deviation\n\n\n\n\nArabica coffee\n26\n1.78\n3.34\n3.46\n7.29\n1.23\n\n\nCocoa\n26\n1.14\n2.30\n2.64\n6.72\n1.26\n\n\nRobusta coffee\n26\n0.79\n1.86\n1.89\n4.19\n0.77\n\n\n\n\n\nArabica has the highest median price, at about $3.34 per kilogram, compared with $2.30 for cocoa and $1.86 for Robusta. Cocoa ranges from $1.14 to $6.72. Its mean is above its median, which is consistent with high values pulling the average upward. These distributions describe the spread of prices but do not show when changes occurred, so I next examine the years directly.",
+    "crumbs": [
+      "EDA",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>Exploring Cocoa and Coffee Prices</span>"
     ]
   },
   {
@@ -59,7 +205,7 @@
     "href": "appx/proposal.html#library-used",
     "title": "Appendix A — Sunny Side Egg",
     "section": "Library Used",
-    "text": "Library Used\n\n\nCode\nlibrary(tidyverse)\nlibrary(janitor)\nlibrary(vars)\nlibrary(tseries)\nlibrary(conflicted)\n\nconflicts_prefer(dplyr::select)",
+    "text": "Library Used\n\n\nCode\nlibrary(tidyverse)\nlibrary(janitor)\nlibrary(vars)\nlibrary(tseries)\nlibrary(conflicted)\nlibrary(this.path)\n\nconflicts_prefer(dplyr::select)\n\n# this will make sure the dataset loads properly\nsetwd(this.path::this.dir())",
     "crumbs": [
       "Appendices",
       "<span class='chapter-number'>A</span>  <span class='chapter-title'>Sunny Side Egg</span>"
@@ -92,18 +238,7 @@
     "href": "appx/proposal.html#data",
     "title": "Appendix A — Sunny Side Egg",
     "section": "Data",
-    "text": "Data\n\nImport\n\n\nCode\nCMO_AnnualPrice &lt;- read_csv(\"../data/raw/CMO-AnnualPrice.csv\")\nCMO_AnnualPrice_Real &lt;- read_csv(\"../data/raw/CMO-AnnualPriceReal.csv\")\n\n\n\nCMO: Commodity Markets Output\n\n\n\nData Cleaning\n\n\nCode\nCMO_AnnualPrice &lt;- CMO_AnnualPrice[-c(67:77), ] # dropping the empty rows\n\ncmo_clean &lt;- CMO_AnnualPrice_Real %&gt;%\n  select(-starts_with(\"...\")) %&gt;%\n  mutate(across(where(is.character), ~na_if(., \"…\"))) %&gt;%\n  mutate(across(-Year, as.numeric)) %&gt;%\n  clean_names()\n\n\n\n\nTime Series Data\n\n\nCode\nmodel_data &lt;- cmo_clean %&gt;%\n  select(year, crude_oil_average, urea, rice_thai_5_percent) %&gt;%\n  drop_na()\n\nts_data &lt;- ts(model_data[, c(\"crude_oil_average\", \"urea\", \"rice_thai_5_percent\")], \n              start = min(model_data$year), \n              frequency = 1)",
-    "crumbs": [
-      "Appendices",
-      "<span class='chapter-number'>A</span>  <span class='chapter-title'>Sunny Side Egg</span>"
-    ]
-  },
-  {
-    "objectID": "appx/proposal.html#analysis",
-    "href": "appx/proposal.html#analysis",
-    "title": "Appendix A — Sunny Side Egg",
-    "section": "Analysis",
-    "text": "Analysis\n\nVAR Model\n\n\nCode\nvar_model &lt;- vars::VAR(ts_data, p = 2, type = \"both\")\nsummary(var_model)\n\n\n\nVAR Estimation Results:\n========================= \nEndogenous variables: crude_oil_average, urea, rice_thai_5_percent \nDeterministic variables: both \nSample size: 64 \nLog Likelihood: -939.115 \nRoots of the characteristic polynomial:\n0.6309 0.5815 0.5815  0.45  0.45 0.3849\nCall:\nvars::VAR(y = ts_data, p = 2, type = \"both\")\n\n\nEstimation results for equation crude_oil_average: \n================================================== \ncrude_oil_average = crude_oil_average.l1 + urea.l1 + rice_thai_5_percent.l1 + crude_oil_average.l2 + urea.l2 + rice_thai_5_percent.l2 + const + trend \n\n                        Estimate Std. Error t value Pr(&gt;|t|)    \ncrude_oil_average.l1    0.940217   0.193150   4.868  9.6e-06 ***\nurea.l1                -0.017752   0.031060  -0.572   0.5699    \nrice_thai_5_percent.l1  0.007300   0.024828   0.294   0.7698    \ncrude_oil_average.l2   -0.259910   0.184121  -1.412   0.1636    \nurea.l2                 0.005763   0.029072   0.198   0.8436    \nrice_thai_5_percent.l2  0.021782   0.023819   0.914   0.3644    \nconst                  -7.115257   4.872308  -1.460   0.1498    \ntrend                   0.345285   0.144992   2.381   0.0207 *  \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n\nResidual standard error: 11.62 on 56 degrees of freedom\nMultiple R-Squared: 0.8753, Adjusted R-squared: 0.8597 \nF-statistic: 56.14 on 7 and 56 DF,  p-value: &lt; 2.2e-16 \n\n\nEstimation results for equation urea: \n===================================== \nurea = crude_oil_average.l1 + urea.l1 + rice_thai_5_percent.l1 + crude_oil_average.l2 + urea.l2 + rice_thai_5_percent.l2 + const + trend \n\n                        Estimate Std. Error t value Pr(&gt;|t|)  \ncrude_oil_average.l1     0.90768    1.31044   0.693   0.4914  \nurea.l1                  0.43438    0.21073   2.061   0.0439 *\nrice_thai_5_percent.l1   0.13706    0.16845   0.814   0.4193  \ncrude_oil_average.l2    -0.24859    1.24918  -0.199   0.8430  \nurea.l2                 -0.23474    0.19724  -1.190   0.2390  \nrice_thai_5_percent.l2   0.09104    0.16160   0.563   0.5755  \nconst                  -27.74140   33.05652  -0.839   0.4049  \ntrend                    2.24397    0.98371   2.281   0.0264 *\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n\nResidual standard error: 78.85 on 56 degrees of freedom\nMultiple R-Squared: 0.7017, Adjusted R-squared: 0.6644 \nF-statistic: 18.82 on 7 and 56 DF,  p-value: 1.211e-12 \n\n\nEstimation results for equation rice_thai_5_percent: \n==================================================== \nrice_thai_5_percent = crude_oil_average.l1 + urea.l1 + rice_thai_5_percent.l1 + crude_oil_average.l2 + urea.l2 + rice_thai_5_percent.l2 + const + trend \n\n                       Estimate Std. Error t value Pr(&gt;|t|)    \ncrude_oil_average.l1    1.12728    1.19665   0.942   0.3502    \nurea.l1                 0.09061    0.19243   0.471   0.6395    \nrice_thai_5_percent.l1  0.65946    0.15382   4.287  7.2e-05 ***\ncrude_oil_average.l2   -0.37610    1.14071  -0.330   0.7429    \nurea.l2                 0.10674    0.18011   0.593   0.5558    \nrice_thai_5_percent.l2 -0.26351    0.14757  -1.786   0.0796 .  \nconst                  97.36944   30.18610   3.226   0.0021 ** \ntrend                   0.95522    0.89829   1.063   0.2922    \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n\nResidual standard error: 72 on 56 degrees of freedom\nMultiple R-Squared: 0.7531, Adjusted R-squared: 0.7222 \nF-statistic:  24.4 on 7 and 56 DF,  p-value: 7.192e-15 \n\n\n\nCovariance matrix of residuals:\n                    crude_oil_average   urea rice_thai_5_percent\ncrude_oil_average               135.1  648.4               300.1\nurea                            648.4 6216.7              2736.0\nrice_thai_5_percent             300.1 2736.0              5183.9\n\nCorrelation matrix of residuals:\n                    crude_oil_average   urea rice_thai_5_percent\ncrude_oil_average              1.0000 0.7076              0.3587\nurea                           0.7076 1.0000              0.4820\nrice_thai_5_percent            0.3587 0.4820              1.0000\n\n\n\n\n10-Year Forecast\n\n\nCode\nforecast_10yr &lt;- predict(var_model, n.ahead = 10, ci = 0.95)\n\nplot(forecast_10yr, \n     names = \"rice_thai_5_percent\", \n     main = \"10-Year Forecast: Benchmark SEA Rice Prices\",\n     xlab = \"Year\", \n     ylab = \"Real Price ($/mt)\")\n\n\n\n\n\n\n\n\n\n\n\nImpulse Response Function (IRF)\n\n\nCode\nirf_model &lt;- irf(var_model, \n                 impulse = \"urea\", \n                 response = \"rice_thai_5_percent\", \n                 n.ahead = 10, \n                 boot = TRUE)\n\nirf_df &lt;- data.frame(\n  year_after_shock = 0:10,\n  estimate = as.numeric(irf_model$irf$urea),\n  lower_ci = as.numeric(irf_model$Lower$urea),\n  upper_ci = as.numeric(irf_model$Upper$urea)\n)\n\nggplot(irf_df, aes(x = year_after_shock, y = estimate)) +\n  geom_hline(yintercept = 0, color = \"black\", size = 0.8, linetype = \"dashed\") +\n  geom_ribbon(aes(ymin = lower_ci, ymax = upper_ci), fill = \"#D95F02\", alpha = 0.2) +\n  geom_line(color = \"#D95F02\", size = 1.2) +\n  geom_point(color = \"#D95F02\", size = 3) +\n  theme_minimal(base_size = 14) +\n  theme(\n    plot.title = element_text(face = \"bold\", size = 16, margin = margin(b = 10)),\n    plot.subtitle = element_text(color = \"gray40\", margin = margin(b = 20)),\n    panel.grid.minor = element_blank(),\n    panel.grid.major.x = element_blank()\n  ) +\n  labs(\n    title = \"Macroeconomic Shock: Impact of Fertilizer Costs on Mekong Rice\",\n    subtitle = \"Impulse Response Function (VAR Model): Response to a systemic Urea price spike\",\n    x = \"Years Following the Initial Shock\",\n    y = \"Change in Rice Price ($/mt)\",\n    caption = \"Proxy applied for Cambodian Rice Markets | 95% Bootstrap CI\"\n  ) +\n  scale_x_continuous(breaks = seq(0, 10, 2))",
+    "text": "Data\n\nImport\n\n\nCode\nCMO_AnnualPrice &lt;- read_csv(\"../data/raw/CMO-AnnualPrice.csv\")\nCMO_AnnualPrice_Real &lt;- read_csv(\"../data/raw/CMO-AnnualPriceReal.csv\")\n\n\n\nCMO: Commodity Markets Output\n\n\n\nData Cleaning\n\n\nCode\nCMO_AnnualPrice &lt;- CMO_AnnualPrice[-c(67:77), ] # dropping the empty rows\n\ncmo_clean &lt;- CMO_AnnualPrice_Real %&gt;%\n  select(-starts_with(\"...\")) %&gt;%\n  mutate(across(where(is.character), ~na_if(., \"…\"))) %&gt;%\n  mutate(across(-Year, as.numeric)) %&gt;%\n  clean_names()",
     "crumbs": [
       "Appendices",
       "<span class='chapter-number'>A</span>  <span class='chapter-title'>Sunny Side Egg</span>"
@@ -125,7 +260,7 @@
     "href": "appx/case-study.html#color",
     "title": "Appendix B — Case Study",
     "section": "Color",
-    "text": "Color\n\nThe color scheme used are on the brighter sides. Texts are distinguishable from the plots, headers and title are bolded and in huge font which set asides the paragraph from other paragraphs. Not sure if the color is made using scale_viridis, however it does look distinguishable enough so that there’s accomadation for those with color disabilities. Captions and subtitles are greyed and lower opacity, which means the center of attention remains on the plot.\n\n\nColor contrasts, used in the plot is used cleverly to create extreme contrasts, and buffer texts within the labels, using white space, or negative space. The overall theme is very clean and minimal. Furthermore, color association is used cleverly as well, for example far left being blue green, and far right being more red pigments.",
+    "text": "Color\n\nThe color scheme used are on the brighter sides. Texts are distinguishable from the plots, headers and title are bolded and in huge font which set asides the paragraph from other paragraphs. Not sure if the color is made using scale_viridis, however it does look distinguishable enough so that there’s accomadation for those with color disabilities. Captions and subtitles are greyed and lower opacity, which means the center of attention remains on the plot. The consistency shown throughout the data story is helpful to keep track the parties and their overall support.\n\n\nColor contrasts, used in the plot is used cleverly to create extreme contrasts, and buffer texts within the labels, using white space, or negative space. The overall theme is very clean and minimal. Furthermore, color association is used cleverly as well, for example far left being blue green, and far right being more red pigments.",
     "crumbs": [
       "Appendices",
       "<span class='chapter-number'>B</span>  <span class='chapter-title'>Case Study</span>"
@@ -136,7 +271,7 @@
     "href": "appx/case-study.html#kinds-of-plots",
     "title": "Appendix B — Case Study",
     "section": "Kinds of Plots",
-    "text": "Kinds of Plots\n\nThe title of the plot does giveaway some of idea of what kind of plots that would be used to support the data story. Furthermore, in each visualization group, **there’s a reference image in no color which is used cleverly as a control, or for users to look back and forth to know the context. For example, dividing the country to different regions, but the colors are representative.",
+    "text": "Kinds of Plots\n\nThe title of the plot does giveaway some of idea of what kind of plots that would be used to support the data story. Furthermore, in each visualization group, **there’s a reference image in no color which is used cleverly as a control, or for users to look back and forth to know the context. For example, dividing the country to different regions, but the colors are representative. The same kind of plot is shown multiple times, but for different political parties. This acts as a type of facet wrap, and is a helpful way to vizualise voting data.",
     "crumbs": [
       "Appendices",
       "<span class='chapter-number'>B</span>  <span class='chapter-title'>Case Study</span>"
@@ -147,7 +282,7 @@
     "href": "appx/case-study.html#fonts",
     "title": "Appendix B — Case Study",
     "section": "Fonts",
-    "text": "Fonts\n\nThe font used is clean and in a pair. There’s san seriff and seriff font pair which is the standard in NYT. This offers more distinction between the titles, subtitles and labels, but the paragraph denoting the story itself is seperated.",
+    "text": "Fonts\n\nThe font used is clean and in a pair. There’s san seriff and seriff font pair which is the standard in NYT. This offers more distinction between the titles, subtitles and labels, but the paragraph denoting the story itself is seperated. Important parts are bolded, and font size is used freely. This helps the reader decipher the data story by telling where to pay extra attention, driving the story home.",
     "crumbs": [
       "Appendices",
       "<span class='chapter-number'>B</span>  <span class='chapter-title'>Case Study</span>"
