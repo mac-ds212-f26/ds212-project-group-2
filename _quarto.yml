@@ -62,7 +62,7 @@ book:
     - part: "EDA"
       chapters:
         - eda/Ikareach_Kimhor.qmd
-        - eda/eda-member2.qmd
+        - eda/Ari-Cohen.qmd
         - eda/Joseph_Saputra.qmd
 
   appendices:
