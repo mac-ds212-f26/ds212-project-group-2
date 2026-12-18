@@ -349,7 +349,7 @@ cookieconsent.run({
     <ul class="list-unstyled mt-1">
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Report</span></a>
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">Sonny Side Egg</span></a>
   </div>
 </li>
         <li class="sidebar-item sidebar-item-section">
@@ -472,17 +472,15 @@ cookieconsent.run({
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-label="3"></a><span class="fu">library</span>(dataReporter)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-label="4"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-label="5"></a>commodity_colors <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb1-6"><a href="#cb1-6" aria-label="6"></a>  <span class="st">"Cocoa"</span> <span class="ot">=</span> <span class="st">"#9A3D21"</span>,</span>
-<span id="cb1-7"><a href="#cb1-7" aria-label="7"></a>  <span class="st">"Arabica coffee"</span> <span class="ot">=</span> <span class="st">"#21618C"</span>,</span>
-<span id="cb1-8"><a href="#cb1-8" aria-label="8"></a>  <span class="st">"Robusta coffee"</span> <span class="ot">=</span> <span class="st">"#16705B"</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-label="9"></a>)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-label="10"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-label="11"></a><span class="fu">theme_set</span>(<span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="fu">library</span>(dataReporter)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-label="3"></a>commodity_colors <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" aria-label="4"></a>  <span class="st">"Cocoa"</span> <span class="ot">=</span> <span class="st">"#9A3D21"</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-label="5"></a>  <span class="st">"Arabica coffee"</span> <span class="ot">=</span> <span class="st">"#21618C"</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-label="6"></a>  <span class="st">"Robusta coffee"</span> <span class="ot">=</span> <span class="st">"#16705B"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-label="7"></a>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-label="8"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-label="9"></a><span class="fu">theme_set</span>(<span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -1495,261 +1493,259 @@ Min. and max.: 1.14; 6.72</code></pre>
 <span id="cb20-21"><a href="#cb20-21" aria-label="21"></a>**File naming note:** Our project proposal documents that the two exported CSV filenames are reversed. `CMO-AnnualPrice.csv` matches the workbook's **Annual Prices (Real)** sheet, while `CMO-AnnualPriceReal.csv` matches **Annual Prices (Nominal)**. I therefore use <span class="in">`CMO-AnnualPrice.csv`</span> for this inflation-adjusted analysis.</span>
 <span id="cb20-22"><a href="#cb20-22" aria-label="22"></a></span>
 <span id="cb20-25"><a href="#cb20-25" aria-label="23"></a><span class="in">```{r}</span></span>
-<span id="cb20-26"><a href="#cb20-26" aria-label="24"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb20-27"><a href="#cb20-27" aria-label="25"></a></span>
-<span id="cb20-28"><a href="#cb20-28" aria-label="26"></a><span class="fu">library</span>(dataReporter)</span>
-<span id="cb20-29"><a href="#cb20-29" aria-label="27"></a></span>
-<span id="cb20-30"><a href="#cb20-30" aria-label="28"></a>commodity_colors <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb20-31"><a href="#cb20-31" aria-label="29"></a>  <span class="st">"Cocoa"</span> <span class="ot">=</span> <span class="st">"#9A3D21"</span>,</span>
-<span id="cb20-32"><a href="#cb20-32" aria-label="30"></a>  <span class="st">"Arabica coffee"</span> <span class="ot">=</span> <span class="st">"#21618C"</span>,</span>
-<span id="cb20-33"><a href="#cb20-33" aria-label="31"></a>  <span class="st">"Robusta coffee"</span> <span class="ot">=</span> <span class="st">"#16705B"</span></span>
-<span id="cb20-34"><a href="#cb20-34" aria-label="32"></a>)</span>
-<span id="cb20-35"><a href="#cb20-35" aria-label="33"></a></span>
-<span id="cb20-36"><a href="#cb20-36" aria-label="34"></a><span class="fu">theme_set</span>(<span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>))</span>
-<span id="cb20-37"><a href="#cb20-37" aria-label="35"></a><span class="in">```</span></span>
+<span id="cb20-26"><a href="#cb20-26" aria-label="24"></a><span class="fu">library</span>(dataReporter)</span>
+<span id="cb20-27"><a href="#cb20-27" aria-label="25"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb20-28"><a href="#cb20-28" aria-label="26"></a>commodity_colors <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb20-29"><a href="#cb20-29" aria-label="27"></a>  <span class="st">"Cocoa"</span> <span class="ot">=</span> <span class="st">"#9A3D21"</span>,</span>
+<span id="cb20-30"><a href="#cb20-30" aria-label="28"></a>  <span class="st">"Arabica coffee"</span> <span class="ot">=</span> <span class="st">"#21618C"</span>,</span>
+<span id="cb20-31"><a href="#cb20-31" aria-label="29"></a>  <span class="st">"Robusta coffee"</span> <span class="ot">=</span> <span class="st">"#16705B"</span></span>
+<span id="cb20-32"><a href="#cb20-32" aria-label="30"></a>)</span>
+<span id="cb20-33"><a href="#cb20-33" aria-label="31"></a></span>
+<span id="cb20-34"><a href="#cb20-34" aria-label="32"></a><span class="fu">theme_set</span>(<span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>))</span>
+<span id="cb20-35"><a href="#cb20-35" aria-label="33"></a><span class="in">```</span></span>
+<span id="cb20-36"><a href="#cb20-36" aria-label="34"></a></span>
+<span id="cb20-37"><a href="#cb20-37" aria-label="35"></a><span class="fu"># Import and cleaning</span></span>
 <span id="cb20-38"><a href="#cb20-38" aria-label="36"></a></span>
-<span id="cb20-39"><a href="#cb20-39" aria-label="37"></a><span class="fu"># Import and cleaning</span></span>
+<span id="cb20-39"><a href="#cb20-39" aria-label="37"></a>I identify empty cells and ellipses as missing values during import. I standardize the column names, keep the year and three relevant prices, and remove rows without a year. This avoids deleting rows by their position, which could change if the data are updated. I then limit the analysis to 2000–2025 and sort the years.</span>
 <span id="cb20-40"><a href="#cb20-40" aria-label="38"></a></span>
-<span id="cb20-41"><a href="#cb20-41" aria-label="39"></a>I identify empty cells and ellipses as missing values during import. I standardize the column names, keep the year and three relevant prices, and remove rows without a year. This avoids deleting rows by their position, which could change if the data are updated. I then limit the analysis to 2000–2025 and sort the years.</span>
-<span id="cb20-42"><a href="#cb20-42" aria-label="40"></a></span>
-<span id="cb20-45"><a href="#cb20-45" aria-label="41"></a><span class="in">```{r}</span></span>
-<span id="cb20-46"><a href="#cb20-46" aria-label="42"></a>cmo_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
-<span id="cb20-47"><a href="#cb20-47" aria-label="43"></a>  <span class="st">"../data/raw/CMO-AnnualPrice.csv"</span>,</span>
-<span id="cb20-48"><a href="#cb20-48" aria-label="44"></a>  <span class="at">na =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"NA"</span>, <span class="st">"…"</span>, <span class="st">"..."</span>),</span>
-<span id="cb20-49"><a href="#cb20-49" aria-label="45"></a>  <span class="at">name_repair =</span> <span class="st">"unique_quiet"</span></span>
-<span id="cb20-50"><a href="#cb20-50" aria-label="46"></a>)</span>
-<span id="cb20-51"><a href="#cb20-51" aria-label="47"></a></span>
-<span id="cb20-52"><a href="#cb20-52" aria-label="48"></a>cmo_clean <span class="ot">&lt;-</span> cmo_raw <span class="sc">%&gt;%</span></span>
-<span id="cb20-53"><a href="#cb20-53" aria-label="49"></a>  <span class="fu">select</span>(</span>
-<span id="cb20-54"><a href="#cb20-54" aria-label="50"></a>    <span class="at">year =</span> Year,</span>
-<span id="cb20-55"><a href="#cb20-55" aria-label="51"></a>    <span class="at">cocoa =</span> Cocoa,</span>
-<span id="cb20-56"><a href="#cb20-56" aria-label="52"></a>    <span class="at">coffee_arabica =</span> <span class="st">`</span><span class="at">Coffee, Arabica</span><span class="st">`</span>,</span>
-<span id="cb20-57"><a href="#cb20-57" aria-label="53"></a>    <span class="at">coffee_robusta =</span> <span class="st">`</span><span class="at">Coffee, Robusta</span><span class="st">`</span></span>
-<span id="cb20-58"><a href="#cb20-58" aria-label="54"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb20-59"><a href="#cb20-59" aria-label="55"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), as.numeric)) <span class="sc">%&gt;%</span></span>
-<span id="cb20-60"><a href="#cb20-60" aria-label="56"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(year)) <span class="sc">%&gt;%</span></span>
-<span id="cb20-61"><a href="#cb20-61" aria-label="57"></a>  <span class="fu">arrange</span>(year)</span>
-<span id="cb20-62"><a href="#cb20-62" aria-label="58"></a></span>
-<span id="cb20-63"><a href="#cb20-63" aria-label="59"></a>cmo_prices <span class="ot">&lt;-</span> cmo_clean <span class="sc">%&gt;%</span></span>
-<span id="cb20-64"><a href="#cb20-64" aria-label="60"></a>  <span class="fu">filter</span>(year <span class="sc">&gt;=</span> <span class="dv">2000</span>, year <span class="sc">&lt;=</span> <span class="dv">2025</span>)</span>
-<span id="cb20-65"><a href="#cb20-65" aria-label="61"></a></span>
-<span id="cb20-66"><a href="#cb20-66" aria-label="62"></a><span class="fu">glimpse</span>(cmo_prices)</span>
-<span id="cb20-67"><a href="#cb20-67" aria-label="63"></a><span class="in">```</span></span>
+<span id="cb20-43"><a href="#cb20-43" aria-label="39"></a><span class="in">```{r}</span></span>
+<span id="cb20-44"><a href="#cb20-44" aria-label="40"></a>cmo_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(</span>
+<span id="cb20-45"><a href="#cb20-45" aria-label="41"></a>  <span class="st">"../data/raw/CMO-AnnualPrice.csv"</span>,</span>
+<span id="cb20-46"><a href="#cb20-46" aria-label="42"></a>  <span class="at">na =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"NA"</span>, <span class="st">"…"</span>, <span class="st">"..."</span>),</span>
+<span id="cb20-47"><a href="#cb20-47" aria-label="43"></a>  <span class="at">name_repair =</span> <span class="st">"unique_quiet"</span></span>
+<span id="cb20-48"><a href="#cb20-48" aria-label="44"></a>)</span>
+<span id="cb20-49"><a href="#cb20-49" aria-label="45"></a></span>
+<span id="cb20-50"><a href="#cb20-50" aria-label="46"></a>cmo_clean <span class="ot">&lt;-</span> cmo_raw <span class="sc">%&gt;%</span></span>
+<span id="cb20-51"><a href="#cb20-51" aria-label="47"></a>  <span class="fu">select</span>(</span>
+<span id="cb20-52"><a href="#cb20-52" aria-label="48"></a>    <span class="at">year =</span> Year,</span>
+<span id="cb20-53"><a href="#cb20-53" aria-label="49"></a>    <span class="at">cocoa =</span> Cocoa,</span>
+<span id="cb20-54"><a href="#cb20-54" aria-label="50"></a>    <span class="at">coffee_arabica =</span> <span class="st">`</span><span class="at">Coffee, Arabica</span><span class="st">`</span>,</span>
+<span id="cb20-55"><a href="#cb20-55" aria-label="51"></a>    <span class="at">coffee_robusta =</span> <span class="st">`</span><span class="at">Coffee, Robusta</span><span class="st">`</span></span>
+<span id="cb20-56"><a href="#cb20-56" aria-label="52"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb20-57"><a href="#cb20-57" aria-label="53"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), as.numeric)) <span class="sc">%&gt;%</span></span>
+<span id="cb20-58"><a href="#cb20-58" aria-label="54"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(year)) <span class="sc">%&gt;%</span></span>
+<span id="cb20-59"><a href="#cb20-59" aria-label="55"></a>  <span class="fu">arrange</span>(year)</span>
+<span id="cb20-60"><a href="#cb20-60" aria-label="56"></a></span>
+<span id="cb20-61"><a href="#cb20-61" aria-label="57"></a>cmo_prices <span class="ot">&lt;-</span> cmo_clean <span class="sc">%&gt;%</span></span>
+<span id="cb20-62"><a href="#cb20-62" aria-label="58"></a>  <span class="fu">filter</span>(year <span class="sc">&gt;=</span> <span class="dv">2000</span>, year <span class="sc">&lt;=</span> <span class="dv">2025</span>)</span>
+<span id="cb20-63"><a href="#cb20-63" aria-label="59"></a></span>
+<span id="cb20-64"><a href="#cb20-64" aria-label="60"></a><span class="fu">glimpse</span>(cmo_prices)</span>
+<span id="cb20-65"><a href="#cb20-65" aria-label="61"></a><span class="in">```</span></span>
+<span id="cb20-66"><a href="#cb20-66" aria-label="62"></a></span>
+<span id="cb20-67"><a href="#cb20-67" aria-label="63"></a><span class="fu"># Data quality</span></span>
 <span id="cb20-68"><a href="#cb20-68" aria-label="64"></a></span>
-<span id="cb20-69"><a href="#cb20-69" aria-label="65"></a><span class="fu"># Data quality</span></span>
+<span id="cb20-69"><a href="#cb20-69" aria-label="65"></a><span class="fu">## Coverage, missing values, and duplicate years</span></span>
 <span id="cb20-70"><a href="#cb20-70" aria-label="66"></a></span>
-<span id="cb20-71"><a href="#cb20-71" aria-label="67"></a><span class="fu">## Coverage, missing values, and duplicate years</span></span>
-<span id="cb20-72"><a href="#cb20-72" aria-label="68"></a></span>
-<span id="cb20-75"><a href="#cb20-75" aria-label="69"></a><span class="in">```{r}</span></span>
-<span id="cb20-76"><a href="#cb20-76" aria-label="70"></a>coverage <span class="ot">&lt;-</span> cmo_prices <span class="sc">%&gt;%</span></span>
-<span id="cb20-77"><a href="#cb20-77" aria-label="71"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
-<span id="cb20-78"><a href="#cb20-78" aria-label="72"></a>    <span class="at">observations =</span> <span class="fu">n</span>(),</span>
-<span id="cb20-79"><a href="#cb20-79" aria-label="73"></a>    <span class="at">first_year =</span> <span class="fu">min</span>(year),</span>
-<span id="cb20-80"><a href="#cb20-80" aria-label="74"></a>    <span class="at">last_year =</span> <span class="fu">max</span>(year),</span>
-<span id="cb20-81"><a href="#cb20-81" aria-label="75"></a>    <span class="at">unique_years =</span> <span class="fu">n_distinct</span>(year)</span>
-<span id="cb20-82"><a href="#cb20-82" aria-label="76"></a>  )</span>
+<span id="cb20-73"><a href="#cb20-73" aria-label="67"></a><span class="in">```{r}</span></span>
+<span id="cb20-74"><a href="#cb20-74" aria-label="68"></a>coverage <span class="ot">&lt;-</span> cmo_prices <span class="sc">%&gt;%</span></span>
+<span id="cb20-75"><a href="#cb20-75" aria-label="69"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
+<span id="cb20-76"><a href="#cb20-76" aria-label="70"></a>    <span class="at">observations =</span> <span class="fu">n</span>(),</span>
+<span id="cb20-77"><a href="#cb20-77" aria-label="71"></a>    <span class="at">first_year =</span> <span class="fu">min</span>(year),</span>
+<span id="cb20-78"><a href="#cb20-78" aria-label="72"></a>    <span class="at">last_year =</span> <span class="fu">max</span>(year),</span>
+<span id="cb20-79"><a href="#cb20-79" aria-label="73"></a>    <span class="at">unique_years =</span> <span class="fu">n_distinct</span>(year)</span>
+<span id="cb20-80"><a href="#cb20-80" aria-label="74"></a>  )</span>
+<span id="cb20-81"><a href="#cb20-81" aria-label="75"></a></span>
+<span id="cb20-82"><a href="#cb20-82" aria-label="76"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(coverage, <span class="at">caption =</span> <span class="st">"Coverage of the selected price data"</span>)</span>
 <span id="cb20-83"><a href="#cb20-83" aria-label="77"></a></span>
-<span id="cb20-84"><a href="#cb20-84" aria-label="78"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(coverage, <span class="at">caption =</span> <span class="st">"Coverage of the selected price data"</span>)</span>
-<span id="cb20-85"><a href="#cb20-85" aria-label="79"></a></span>
-<span id="cb20-86"><a href="#cb20-86" aria-label="80"></a>missing_values <span class="ot">&lt;-</span> cmo_prices <span class="sc">%&gt;%</span></span>
-<span id="cb20-87"><a href="#cb20-87" aria-label="81"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.)))) <span class="sc">%&gt;%</span></span>
-<span id="cb20-88"><a href="#cb20-88" aria-label="82"></a>  <span class="fu">pivot_longer</span>(</span>
-<span id="cb20-89"><a href="#cb20-89" aria-label="83"></a>    <span class="at">cols =</span> <span class="fu">everything</span>(),</span>
-<span id="cb20-90"><a href="#cb20-90" aria-label="84"></a>    <span class="at">names_to =</span> <span class="st">"variable"</span>,</span>
-<span id="cb20-91"><a href="#cb20-91" aria-label="85"></a>    <span class="at">values_to =</span> <span class="st">"missing_values"</span></span>
-<span id="cb20-92"><a href="#cb20-92" aria-label="86"></a>  )</span>
+<span id="cb20-84"><a href="#cb20-84" aria-label="78"></a>missing_values <span class="ot">&lt;-</span> cmo_prices <span class="sc">%&gt;%</span></span>
+<span id="cb20-85"><a href="#cb20-85" aria-label="79"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.)))) <span class="sc">%&gt;%</span></span>
+<span id="cb20-86"><a href="#cb20-86" aria-label="80"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb20-87"><a href="#cb20-87" aria-label="81"></a>    <span class="at">cols =</span> <span class="fu">everything</span>(),</span>
+<span id="cb20-88"><a href="#cb20-88" aria-label="82"></a>    <span class="at">names_to =</span> <span class="st">"variable"</span>,</span>
+<span id="cb20-89"><a href="#cb20-89" aria-label="83"></a>    <span class="at">values_to =</span> <span class="st">"missing_values"</span></span>
+<span id="cb20-90"><a href="#cb20-90" aria-label="84"></a>  )</span>
+<span id="cb20-91"><a href="#cb20-91" aria-label="85"></a></span>
+<span id="cb20-92"><a href="#cb20-92" aria-label="86"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(missing_values, <span class="at">caption =</span> <span class="st">"Missing values after cleaning"</span>)</span>
 <span id="cb20-93"><a href="#cb20-93" aria-label="87"></a></span>
-<span id="cb20-94"><a href="#cb20-94" aria-label="88"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(missing_values, <span class="at">caption =</span> <span class="st">"Missing values after cleaning"</span>)</span>
-<span id="cb20-95"><a href="#cb20-95" aria-label="89"></a></span>
-<span id="cb20-96"><a href="#cb20-96" aria-label="90"></a>cmo_prices <span class="sc">%&gt;%</span></span>
-<span id="cb20-97"><a href="#cb20-97" aria-label="91"></a>  <span class="fu">count</span>(year) <span class="sc">%&gt;%</span></span>
-<span id="cb20-98"><a href="#cb20-98" aria-label="92"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
-<span id="cb20-99"><a href="#cb20-99" aria-label="93"></a><span class="in">```</span></span>
+<span id="cb20-94"><a href="#cb20-94" aria-label="88"></a>cmo_prices <span class="sc">%&gt;%</span></span>
+<span id="cb20-95"><a href="#cb20-95" aria-label="89"></a>  <span class="fu">count</span>(year) <span class="sc">%&gt;%</span></span>
+<span id="cb20-96"><a href="#cb20-96" aria-label="90"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
+<span id="cb20-97"><a href="#cb20-97" aria-label="91"></a><span class="in">```</span></span>
+<span id="cb20-98"><a href="#cb20-98" aria-label="92"></a></span>
+<span id="cb20-99"><a href="#cb20-99" aria-label="93"></a>There are 26 observations covering every year from 2000 through 2025. The selected data have no duplicate years or missing prices, so no missing-price imputation is needed. These checks apply to the selected variables and years; other commodities in the original file may have missing values.</span>
 <span id="cb20-100"><a href="#cb20-100" aria-label="94"></a></span>
-<span id="cb20-101"><a href="#cb20-101" aria-label="95"></a>There are 26 observations covering every year from 2000 through 2025. The selected data have no duplicate years or missing prices, so no missing-price imputation is needed. These checks apply to the selected variables and years; other commodities in the original file may have missing values.</span>
+<span id="cb20-101"><a href="#cb20-101" aria-label="95"></a><span class="fu">## Automated checks with dataReporter</span></span>
 <span id="cb20-102"><a href="#cb20-102" aria-label="96"></a></span>
-<span id="cb20-103"><a href="#cb20-103" aria-label="97"></a><span class="fu">## Automated checks with dataReporter</span></span>
-<span id="cb20-104"><a href="#cb20-104" aria-label="98"></a></span>
-<span id="cb20-107"><a href="#cb20-107" aria-label="99"></a><span class="in">```{r}</span></span>
-<span id="cb20-108"><a href="#cb20-108" aria-label="100"></a><span class="co"># Check price variables; year is a time identifier.</span></span>
-<span id="cb20-109"><a href="#cb20-109" aria-label="101"></a>dataReporter<span class="sc">::</span><span class="fu">check</span>(cmo_prices <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="sc">-</span>year))</span>
-<span id="cb20-110"><a href="#cb20-110" aria-label="102"></a></span>
-<span id="cb20-111"><a href="#cb20-111" aria-label="103"></a><span class="co"># Also check directly for zero or negative prices.</span></span>
-<span id="cb20-112"><a href="#cb20-112" aria-label="104"></a>cmo_prices <span class="sc">%&gt;%</span></span>
-<span id="cb20-113"><a href="#cb20-113" aria-label="105"></a>  <span class="fu">filter</span>(cocoa <span class="sc">&lt;=</span> <span class="dv">0</span> <span class="sc">|</span> coffee_arabica <span class="sc">&lt;=</span> <span class="dv">0</span> <span class="sc">|</span> coffee_robusta <span class="sc">&lt;=</span> <span class="dv">0</span>)</span>
-<span id="cb20-114"><a href="#cb20-114" aria-label="106"></a><span class="in">```</span></span>
-<span id="cb20-115"><a href="#cb20-115" aria-label="107"></a>All selected prices are positive. dataReporter flags cocoa prices of 1.14, 1.40, 6.37, and 6.72; Arabica’s price of 7.29; and Robusta prices of 3.84 and 4.19 as possible outliers. I retain these observations because unusual prices are relevant to our research questions, and an automated flag does not establish that a value is incorrect.</span>
+<span id="cb20-105"><a href="#cb20-105" aria-label="97"></a><span class="in">```{r}</span></span>
+<span id="cb20-106"><a href="#cb20-106" aria-label="98"></a><span class="co"># Check price variables; year is a time identifier.</span></span>
+<span id="cb20-107"><a href="#cb20-107" aria-label="99"></a>dataReporter<span class="sc">::</span><span class="fu">check</span>(cmo_prices <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="sc">-</span>year))</span>
+<span id="cb20-108"><a href="#cb20-108" aria-label="100"></a></span>
+<span id="cb20-109"><a href="#cb20-109" aria-label="101"></a><span class="co"># Also check directly for zero or negative prices.</span></span>
+<span id="cb20-110"><a href="#cb20-110" aria-label="102"></a>cmo_prices <span class="sc">%&gt;%</span></span>
+<span id="cb20-111"><a href="#cb20-111" aria-label="103"></a>  <span class="fu">filter</span>(cocoa <span class="sc">&lt;=</span> <span class="dv">0</span> <span class="sc">|</span> coffee_arabica <span class="sc">&lt;=</span> <span class="dv">0</span> <span class="sc">|</span> coffee_robusta <span class="sc">&lt;=</span> <span class="dv">0</span>)</span>
+<span id="cb20-112"><a href="#cb20-112" aria-label="104"></a><span class="in">```</span></span>
+<span id="cb20-113"><a href="#cb20-113" aria-label="105"></a>All selected prices are positive. dataReporter flags cocoa prices of 1.14, 1.40, 6.37, and 6.72; Arabica’s price of 7.29; and Robusta prices of 3.84 and 4.19 as possible outliers. I retain these observations because unusual prices are relevant to our research questions, and an automated flag does not establish that a value is incorrect.</span>
+<span id="cb20-114"><a href="#cb20-114" aria-label="106"></a></span>
+<span id="cb20-115"><a href="#cb20-115" aria-label="107"></a><span class="fu"># Price distributions and summary statistics</span></span>
 <span id="cb20-116"><a href="#cb20-116" aria-label="108"></a></span>
-<span id="cb20-117"><a href="#cb20-117" aria-label="109"></a><span class="fu"># Price distributions and summary statistics</span></span>
+<span id="cb20-117"><a href="#cb20-117" aria-label="109"></a><span class="fu">## Explore distributions with dataReporter</span></span>
 <span id="cb20-118"><a href="#cb20-118" aria-label="110"></a></span>
-<span id="cb20-119"><a href="#cb20-119" aria-label="111"></a><span class="fu">## Explore distributions with dataReporter</span></span>
-<span id="cb20-120"><a href="#cb20-120" aria-label="112"></a></span>
-<span id="cb20-123"><a href="#cb20-123" aria-label="113"></a><span class="in">```{r}</span></span>
-<span id="cb20-124"><a href="#cb20-124" aria-label="114"></a><span class="co">#| fig-width: 9</span></span>
-<span id="cb20-125"><a href="#cb20-125" aria-label="115"></a><span class="co">#| fig-height: 6</span></span>
-<span id="cb20-126"><a href="#cb20-126" aria-label="116"></a><span class="co">#| fig-cap: "Distributions of the three annual real-price series, 2000–2025."</span></span>
-<span id="cb20-127"><a href="#cb20-127" aria-label="117"></a><span class="co">#| fig-alt: "Distribution plots for cocoa, Arabica coffee, and Robusta coffee prices. High recent values extend the upper ends of the price distributions."</span></span>
-<span id="cb20-128"><a href="#cb20-128" aria-label="118"></a></span>
-<span id="cb20-129"><a href="#cb20-129" aria-label="119"></a>dataReporter<span class="sc">::</span><span class="fu">visualize</span>(cmo_prices <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="sc">-</span>year))</span>
-<span id="cb20-130"><a href="#cb20-130" aria-label="120"></a><span class="in">```</span></span>
-<span id="cb20-131"><a href="#cb20-131" aria-label="121"></a></span>
-<span id="cb20-134"><a href="#cb20-134" aria-label="122"></a><span class="in">```{r}</span></span>
-<span id="cb20-135"><a href="#cb20-135" aria-label="123"></a><span class="co"># Summarize cocoa with the package used for this EDA.</span></span>
-<span id="cb20-136"><a href="#cb20-136" aria-label="124"></a>dataReporter<span class="sc">::</span><span class="fu">summarize</span>(cmo_prices<span class="sc">$</span>cocoa)</span>
-<span id="cb20-137"><a href="#cb20-137" aria-label="125"></a><span class="in">```</span></span>
+<span id="cb20-121"><a href="#cb20-121" aria-label="111"></a><span class="in">```{r}</span></span>
+<span id="cb20-122"><a href="#cb20-122" aria-label="112"></a><span class="co">#| fig-width: 9</span></span>
+<span id="cb20-123"><a href="#cb20-123" aria-label="113"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb20-124"><a href="#cb20-124" aria-label="114"></a><span class="co">#| fig-cap: "Distributions of the three annual real-price series, 2000–2025."</span></span>
+<span id="cb20-125"><a href="#cb20-125" aria-label="115"></a><span class="co">#| fig-alt: "Distribution plots for cocoa, Arabica coffee, and Robusta coffee prices. High recent values extend the upper ends of the price distributions."</span></span>
+<span id="cb20-126"><a href="#cb20-126" aria-label="116"></a></span>
+<span id="cb20-127"><a href="#cb20-127" aria-label="117"></a>dataReporter<span class="sc">::</span><span class="fu">visualize</span>(cmo_prices <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="sc">-</span>year))</span>
+<span id="cb20-128"><a href="#cb20-128" aria-label="118"></a><span class="in">```</span></span>
+<span id="cb20-129"><a href="#cb20-129" aria-label="119"></a></span>
+<span id="cb20-132"><a href="#cb20-132" aria-label="120"></a><span class="in">```{r}</span></span>
+<span id="cb20-133"><a href="#cb20-133" aria-label="121"></a><span class="co"># Summarize cocoa with the package used for this EDA.</span></span>
+<span id="cb20-134"><a href="#cb20-134" aria-label="122"></a>dataReporter<span class="sc">::</span><span class="fu">summarize</span>(cmo_prices<span class="sc">$</span>cocoa)</span>
+<span id="cb20-135"><a href="#cb20-135" aria-label="123"></a><span class="in">```</span></span>
+<span id="cb20-136"><a href="#cb20-136" aria-label="124"></a></span>
+<span id="cb20-137"><a href="#cb20-137" aria-label="125"></a><span class="fu">## Compare the three commodities</span></span>
 <span id="cb20-138"><a href="#cb20-138" aria-label="126"></a></span>
-<span id="cb20-139"><a href="#cb20-139" aria-label="127"></a><span class="fu">## Compare the three commodities</span></span>
-<span id="cb20-140"><a href="#cb20-140" aria-label="128"></a></span>
-<span id="cb20-143"><a href="#cb20-143" aria-label="129"></a><span class="in">```{r}</span></span>
-<span id="cb20-144"><a href="#cb20-144" aria-label="130"></a><span class="co"># One row per commodity and year makes comparisons easier.</span></span>
-<span id="cb20-145"><a href="#cb20-145" aria-label="131"></a>cmo_long <span class="ot">&lt;-</span> cmo_prices <span class="sc">%&gt;%</span></span>
-<span id="cb20-146"><a href="#cb20-146" aria-label="132"></a>  <span class="fu">rename</span>(</span>
-<span id="cb20-147"><a href="#cb20-147" aria-label="133"></a>    <span class="at">Cocoa =</span> cocoa,</span>
-<span id="cb20-148"><a href="#cb20-148" aria-label="134"></a>    <span class="st">`</span><span class="at">Arabica coffee</span><span class="st">`</span> <span class="ot">=</span> coffee_arabica,</span>
-<span id="cb20-149"><a href="#cb20-149" aria-label="135"></a>    <span class="st">`</span><span class="at">Robusta coffee</span><span class="st">`</span> <span class="ot">=</span> coffee_robusta</span>
-<span id="cb20-150"><a href="#cb20-150" aria-label="136"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb20-151"><a href="#cb20-151" aria-label="137"></a>  <span class="fu">pivot_longer</span>(</span>
-<span id="cb20-152"><a href="#cb20-152" aria-label="138"></a>    <span class="at">cols =</span> <span class="sc">-</span>year,</span>
-<span id="cb20-153"><a href="#cb20-153" aria-label="139"></a>    <span class="at">names_to =</span> <span class="st">"commodity"</span>,</span>
-<span id="cb20-154"><a href="#cb20-154" aria-label="140"></a>    <span class="at">values_to =</span> <span class="st">"real_price"</span></span>
-<span id="cb20-155"><a href="#cb20-155" aria-label="141"></a>  )</span>
-<span id="cb20-156"><a href="#cb20-156" aria-label="142"></a></span>
-<span id="cb20-157"><a href="#cb20-157" aria-label="143"></a>price_summary <span class="ot">&lt;-</span> cmo_long <span class="sc">%&gt;%</span></span>
-<span id="cb20-158"><a href="#cb20-158" aria-label="144"></a>  <span class="fu">group_by</span>(commodity) <span class="sc">%&gt;%</span></span>
-<span id="cb20-159"><a href="#cb20-159" aria-label="145"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
-<span id="cb20-160"><a href="#cb20-160" aria-label="146"></a>    <span class="at">observations =</span> <span class="fu">n</span>(),</span>
-<span id="cb20-161"><a href="#cb20-161" aria-label="147"></a>    <span class="at">minimum =</span> <span class="fu">min</span>(real_price),</span>
-<span id="cb20-162"><a href="#cb20-162" aria-label="148"></a>    <span class="at">median =</span> <span class="fu">median</span>(real_price),</span>
-<span id="cb20-163"><a href="#cb20-163" aria-label="149"></a>    <span class="at">mean =</span> <span class="fu">mean</span>(real_price),</span>
-<span id="cb20-164"><a href="#cb20-164" aria-label="150"></a>    <span class="at">maximum =</span> <span class="fu">max</span>(real_price),</span>
-<span id="cb20-165"><a href="#cb20-165" aria-label="151"></a>    <span class="at">standard_deviation =</span> <span class="fu">sd</span>(real_price)</span>
-<span id="cb20-166"><a href="#cb20-166" aria-label="152"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb20-167"><a href="#cb20-167" aria-label="153"></a>  <span class="fu">ungroup</span>()</span>
-<span id="cb20-168"><a href="#cb20-168" aria-label="154"></a></span>
-<span id="cb20-169"><a href="#cb20-169" aria-label="155"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb20-170"><a href="#cb20-170" aria-label="156"></a>  price_summary,</span>
-<span id="cb20-171"><a href="#cb20-171" aria-label="157"></a>  <span class="at">digits =</span> <span class="dv">2</span>,</span>
-<span id="cb20-172"><a href="#cb20-172" aria-label="158"></a>  <span class="at">caption =</span> <span class="st">"Annual real prices, 2000–2025 (2010 US dollars per kilogram)"</span></span>
-<span id="cb20-173"><a href="#cb20-173" aria-label="159"></a>)</span>
-<span id="cb20-174"><a href="#cb20-174" aria-label="160"></a><span class="in">```</span></span>
+<span id="cb20-141"><a href="#cb20-141" aria-label="127"></a><span class="in">```{r}</span></span>
+<span id="cb20-142"><a href="#cb20-142" aria-label="128"></a><span class="co"># One row per commodity and year makes comparisons easier.</span></span>
+<span id="cb20-143"><a href="#cb20-143" aria-label="129"></a>cmo_long <span class="ot">&lt;-</span> cmo_prices <span class="sc">%&gt;%</span></span>
+<span id="cb20-144"><a href="#cb20-144" aria-label="130"></a>  <span class="fu">rename</span>(</span>
+<span id="cb20-145"><a href="#cb20-145" aria-label="131"></a>    <span class="at">Cocoa =</span> cocoa,</span>
+<span id="cb20-146"><a href="#cb20-146" aria-label="132"></a>    <span class="st">`</span><span class="at">Arabica coffee</span><span class="st">`</span> <span class="ot">=</span> coffee_arabica,</span>
+<span id="cb20-147"><a href="#cb20-147" aria-label="133"></a>    <span class="st">`</span><span class="at">Robusta coffee</span><span class="st">`</span> <span class="ot">=</span> coffee_robusta</span>
+<span id="cb20-148"><a href="#cb20-148" aria-label="134"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb20-149"><a href="#cb20-149" aria-label="135"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb20-150"><a href="#cb20-150" aria-label="136"></a>    <span class="at">cols =</span> <span class="sc">-</span>year,</span>
+<span id="cb20-151"><a href="#cb20-151" aria-label="137"></a>    <span class="at">names_to =</span> <span class="st">"commodity"</span>,</span>
+<span id="cb20-152"><a href="#cb20-152" aria-label="138"></a>    <span class="at">values_to =</span> <span class="st">"real_price"</span></span>
+<span id="cb20-153"><a href="#cb20-153" aria-label="139"></a>  )</span>
+<span id="cb20-154"><a href="#cb20-154" aria-label="140"></a></span>
+<span id="cb20-155"><a href="#cb20-155" aria-label="141"></a>price_summary <span class="ot">&lt;-</span> cmo_long <span class="sc">%&gt;%</span></span>
+<span id="cb20-156"><a href="#cb20-156" aria-label="142"></a>  <span class="fu">group_by</span>(commodity) <span class="sc">%&gt;%</span></span>
+<span id="cb20-157"><a href="#cb20-157" aria-label="143"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
+<span id="cb20-158"><a href="#cb20-158" aria-label="144"></a>    <span class="at">observations =</span> <span class="fu">n</span>(),</span>
+<span id="cb20-159"><a href="#cb20-159" aria-label="145"></a>    <span class="at">minimum =</span> <span class="fu">min</span>(real_price),</span>
+<span id="cb20-160"><a href="#cb20-160" aria-label="146"></a>    <span class="at">median =</span> <span class="fu">median</span>(real_price),</span>
+<span id="cb20-161"><a href="#cb20-161" aria-label="147"></a>    <span class="at">mean =</span> <span class="fu">mean</span>(real_price),</span>
+<span id="cb20-162"><a href="#cb20-162" aria-label="148"></a>    <span class="at">maximum =</span> <span class="fu">max</span>(real_price),</span>
+<span id="cb20-163"><a href="#cb20-163" aria-label="149"></a>    <span class="at">standard_deviation =</span> <span class="fu">sd</span>(real_price)</span>
+<span id="cb20-164"><a href="#cb20-164" aria-label="150"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb20-165"><a href="#cb20-165" aria-label="151"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb20-166"><a href="#cb20-166" aria-label="152"></a></span>
+<span id="cb20-167"><a href="#cb20-167" aria-label="153"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb20-168"><a href="#cb20-168" aria-label="154"></a>  price_summary,</span>
+<span id="cb20-169"><a href="#cb20-169" aria-label="155"></a>  <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb20-170"><a href="#cb20-170" aria-label="156"></a>  <span class="at">caption =</span> <span class="st">"Annual real prices, 2000–2025 (2010 US dollars per kilogram)"</span></span>
+<span id="cb20-171"><a href="#cb20-171" aria-label="157"></a>)</span>
+<span id="cb20-172"><a href="#cb20-172" aria-label="158"></a><span class="in">```</span></span>
+<span id="cb20-173"><a href="#cb20-173" aria-label="159"></a></span>
+<span id="cb20-174"><a href="#cb20-174" aria-label="160"></a>Arabica has the highest median price, at about $3.34 per kilogram, compared with $2.30 for cocoa and $1.86 for Robusta. Cocoa ranges from $1.14 to $6.72. Its mean is above its median, which is consistent with high values pulling the average upward. These distributions describe the spread of prices but do not show when changes occurred, so I next examine the years directly.</span>
 <span id="cb20-175"><a href="#cb20-175" aria-label="161"></a></span>
-<span id="cb20-176"><a href="#cb20-176" aria-label="162"></a>Arabica has the highest median price, at about $3.34 per kilogram, compared with $2.30 for cocoa and $1.86 for Robusta. Cocoa ranges from $1.14 to $6.72. Its mean is above its median, which is consistent with high values pulling the average upward. These distributions describe the spread of prices but do not show when changes occurred, so I next examine the years directly.</span>
+<span id="cb20-176"><a href="#cb20-176" aria-label="162"></a><span class="fu"># How did prices change over time?</span></span>
 <span id="cb20-177"><a href="#cb20-177" aria-label="163"></a></span>
-<span id="cb20-178"><a href="#cb20-178" aria-label="164"></a><span class="fu"># How did prices change over time?</span></span>
-<span id="cb20-179"><a href="#cb20-179" aria-label="165"></a></span>
-<span id="cb20-182"><a href="#cb20-182" aria-label="166"></a><span class="in">```{r}</span></span>
-<span id="cb20-183"><a href="#cb20-183" aria-label="167"></a><span class="co">#| fig-width: 9</span></span>
-<span id="cb20-184"><a href="#cb20-184" aria-label="168"></a><span class="co">#| fig-height: 5</span></span>
-<span id="cb20-185"><a href="#cb20-185" aria-label="169"></a><span class="co">#| fig-alt: "Three panels of annual real prices from 2000 to 2025 on the same vertical scale. All three reach their highest value in 2025. Cocoa rises sharply in 2024, while Arabica rises most sharply in 2025."</span></span>
-<span id="cb20-186"><a href="#cb20-186" aria-label="170"></a></span>
-<span id="cb20-187"><a href="#cb20-187" aria-label="171"></a><span class="fu">ggplot</span>(cmo_long, <span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">y =</span> real_price, <span class="at">color =</span> commodity)) <span class="sc">+</span></span>
-<span id="cb20-188"><a href="#cb20-188" aria-label="172"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb20-189"><a href="#cb20-189" aria-label="173"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> commodity, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb20-190"><a href="#cb20-190" aria-label="174"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> commodity_colors, <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
-<span id="cb20-191"><a href="#cb20-191" aria-label="175"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">2000</span>, <span class="dv">2025</span>, <span class="dv">5</span>)) <span class="sc">+</span></span>
-<span id="cb20-192"><a href="#cb20-192" aria-label="176"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="cn">NA</span>)) <span class="sc">+</span></span>
-<span id="cb20-193"><a href="#cb20-193" aria-label="177"></a>  <span class="fu">labs</span>(</span>
-<span id="cb20-194"><a href="#cb20-194" aria-label="178"></a>    <span class="at">title =</span> <span class="st">"Annual cocoa and coffee prices, 2000–2025"</span>,</span>
-<span id="cb20-195"><a href="#cb20-195" aria-label="179"></a>    <span class="at">subtitle =</span> <span class="st">"Panels share the same price scale"</span>,</span>
-<span id="cb20-196"><a href="#cb20-196" aria-label="180"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
-<span id="cb20-197"><a href="#cb20-197" aria-label="181"></a>    <span class="at">y =</span> <span class="st">"Real price (2010 US$/kg)"</span>,</span>
-<span id="cb20-198"><a href="#cb20-198" aria-label="182"></a>    <span class="at">caption =</span> <span class="st">"Source: World Bank Commodity Price Data (Pink Sheet)"</span></span>
-<span id="cb20-199"><a href="#cb20-199" aria-label="183"></a>  )</span>
-<span id="cb20-200"><a href="#cb20-200" aria-label="184"></a><span class="in">```</span></span>
+<span id="cb20-180"><a href="#cb20-180" aria-label="164"></a><span class="in">```{r}</span></span>
+<span id="cb20-181"><a href="#cb20-181" aria-label="165"></a><span class="co">#| fig-width: 9</span></span>
+<span id="cb20-182"><a href="#cb20-182" aria-label="166"></a><span class="co">#| fig-height: 5</span></span>
+<span id="cb20-183"><a href="#cb20-183" aria-label="167"></a><span class="co">#| fig-alt: "Three panels of annual real prices from 2000 to 2025 on the same vertical scale. All three reach their highest value in 2025. Cocoa rises sharply in 2024, while Arabica rises most sharply in 2025."</span></span>
+<span id="cb20-184"><a href="#cb20-184" aria-label="168"></a></span>
+<span id="cb20-185"><a href="#cb20-185" aria-label="169"></a><span class="fu">ggplot</span>(cmo_long, <span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">y =</span> real_price, <span class="at">color =</span> commodity)) <span class="sc">+</span></span>
+<span id="cb20-186"><a href="#cb20-186" aria-label="170"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb20-187"><a href="#cb20-187" aria-label="171"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> commodity, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb20-188"><a href="#cb20-188" aria-label="172"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> commodity_colors, <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb20-189"><a href="#cb20-189" aria-label="173"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">2000</span>, <span class="dv">2025</span>, <span class="dv">5</span>)) <span class="sc">+</span></span>
+<span id="cb20-190"><a href="#cb20-190" aria-label="174"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="cn">NA</span>)) <span class="sc">+</span></span>
+<span id="cb20-191"><a href="#cb20-191" aria-label="175"></a>  <span class="fu">labs</span>(</span>
+<span id="cb20-192"><a href="#cb20-192" aria-label="176"></a>    <span class="at">title =</span> <span class="st">"Annual cocoa and coffee prices, 2000–2025"</span>,</span>
+<span id="cb20-193"><a href="#cb20-193" aria-label="177"></a>    <span class="at">subtitle =</span> <span class="st">"Panels share the same price scale"</span>,</span>
+<span id="cb20-194"><a href="#cb20-194" aria-label="178"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb20-195"><a href="#cb20-195" aria-label="179"></a>    <span class="at">y =</span> <span class="st">"Real price (2010 US$/kg)"</span>,</span>
+<span id="cb20-196"><a href="#cb20-196" aria-label="180"></a>    <span class="at">caption =</span> <span class="st">"Source: World Bank Commodity Price Data (Pink Sheet)"</span></span>
+<span id="cb20-197"><a href="#cb20-197" aria-label="181"></a>  )</span>
+<span id="cb20-198"><a href="#cb20-198" aria-label="182"></a><span class="in">```</span></span>
+<span id="cb20-199"><a href="#cb20-199" aria-label="183"></a></span>
+<span id="cb20-200"><a href="#cb20-200" aria-label="184"></a>All three commodities reach their highest annual real price within this study period in 2025: $6.72 for cocoa, $7.29 for Arabica, and $4.19 for Robusta. However, the paths differ. Cocoa's sharpest recent rise occurs in 2024, while Arabica's occurs in 2025. Looking only at their final prices would hide this difference in timing.</span>
 <span id="cb20-201"><a href="#cb20-201" aria-label="185"></a></span>
-<span id="cb20-202"><a href="#cb20-202" aria-label="186"></a>All three commodities reach their highest annual real price within this study period in 2025: $6.72 for cocoa, $7.29 for Arabica, and $4.19 for Robusta. However, the paths differ. Cocoa's sharpest recent rise occurs in 2024, while Arabica's occurs in 2025. Looking only at their final prices would hide this difference in timing.</span>
+<span id="cb20-202"><a href="#cb20-202" aria-label="186"></a><span class="fu"># Which years had the biggest increases?</span></span>
 <span id="cb20-203"><a href="#cb20-203" aria-label="187"></a></span>
-<span id="cb20-204"><a href="#cb20-204" aria-label="188"></a><span class="fu"># Which years had the biggest increases?</span></span>
+<span id="cb20-204"><a href="#cb20-204" aria-label="188"></a>Percentage changes compare each commodity with its own previous price. For example, a 100% increase means the price doubled. I calculate changes within each commodity after sorting by year. The first year, 2000, has no percentage change here because 1999 is outside the selected data.</span>
 <span id="cb20-205"><a href="#cb20-205" aria-label="189"></a></span>
-<span id="cb20-206"><a href="#cb20-206" aria-label="190"></a>Percentage changes compare each commodity with its own previous price. For example, a 100% increase means the price doubled. I calculate changes within each commodity after sorting by year. The first year, 2000, has no percentage change here because 1999 is outside the selected data.</span>
-<span id="cb20-207"><a href="#cb20-207" aria-label="191"></a></span>
-<span id="cb20-210"><a href="#cb20-210" aria-label="192"></a><span class="in">```{r}</span></span>
-<span id="cb20-211"><a href="#cb20-211" aria-label="193"></a>cmo_changes <span class="ot">&lt;-</span> cmo_long <span class="sc">%&gt;%</span></span>
-<span id="cb20-212"><a href="#cb20-212" aria-label="194"></a>  <span class="fu">group_by</span>(commodity) <span class="sc">%&gt;%</span></span>
-<span id="cb20-213"><a href="#cb20-213" aria-label="195"></a>  <span class="fu">arrange</span>(year, <span class="at">.by_group =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb20-214"><a href="#cb20-214" aria-label="196"></a>  <span class="fu">mutate</span>(<span class="at">annual_change =</span> <span class="dv">100</span> <span class="sc">*</span> (real_price <span class="sc">/</span> <span class="fu">lag</span>(real_price) <span class="sc">-</span> <span class="dv">1</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb20-215"><a href="#cb20-215" aria-label="197"></a>  <span class="fu">ungroup</span>()</span>
-<span id="cb20-216"><a href="#cb20-216" aria-label="198"></a></span>
-<span id="cb20-217"><a href="#cb20-217" aria-label="199"></a><span class="co"># Keep all ties if multiple years share the largest increase.</span></span>
-<span id="cb20-218"><a href="#cb20-218" aria-label="200"></a>largest_increases <span class="ot">&lt;-</span> cmo_changes <span class="sc">%&gt;%</span></span>
-<span id="cb20-219"><a href="#cb20-219" aria-label="201"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(annual_change)) <span class="sc">%&gt;%</span></span>
-<span id="cb20-220"><a href="#cb20-220" aria-label="202"></a>  <span class="fu">group_by</span>(commodity) <span class="sc">%&gt;%</span></span>
-<span id="cb20-221"><a href="#cb20-221" aria-label="203"></a>  <span class="fu">filter</span>(annual_change <span class="sc">==</span> <span class="fu">max</span>(annual_change)) <span class="sc">%&gt;%</span></span>
-<span id="cb20-222"><a href="#cb20-222" aria-label="204"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb20-223"><a href="#cb20-223" aria-label="205"></a>  <span class="fu">select</span>(commodity, year, annual_change)</span>
-<span id="cb20-224"><a href="#cb20-224" aria-label="206"></a></span>
-<span id="cb20-225"><a href="#cb20-225" aria-label="207"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb20-226"><a href="#cb20-226" aria-label="208"></a>  largest_increases,</span>
-<span id="cb20-227"><a href="#cb20-227" aria-label="209"></a>  <span class="at">digits =</span> <span class="dv">1</span>,</span>
-<span id="cb20-228"><a href="#cb20-228" aria-label="210"></a>  <span class="at">caption =</span> <span class="st">"Largest annual real-price increases, 2001–2025 (%)"</span></span>
-<span id="cb20-229"><a href="#cb20-229" aria-label="211"></a>)</span>
-<span id="cb20-230"><a href="#cb20-230" aria-label="212"></a><span class="in">```</span></span>
-<span id="cb20-231"><a href="#cb20-231" aria-label="213"></a></span>
-<span id="cb20-234"><a href="#cb20-234" aria-label="214"></a><span class="in">```{r}</span></span>
-<span id="cb20-235"><a href="#cb20-235" aria-label="215"></a><span class="co">#| fig-width: 9</span></span>
-<span id="cb20-236"><a href="#cb20-236" aria-label="216"></a><span class="co">#| fig-height: 6</span></span>
-<span id="cb20-237"><a href="#cb20-237" aria-label="217"></a><span class="co">#| fig-alt: "Annual percentage changes from 2001 through 2025 in three panels. Cocoa's largest rise is approximately 121 percent in 2024, Robusta's is 67 percent in 2024, and Arabica's is 49 percent in 2025."</span></span>
-<span id="cb20-238"><a href="#cb20-238" aria-label="218"></a></span>
-<span id="cb20-239"><a href="#cb20-239" aria-label="219"></a><span class="fu">ggplot</span>(cmo_changes <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(annual_change)),</span>
-<span id="cb20-240"><a href="#cb20-240" aria-label="220"></a>       <span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">y =</span> annual_change, <span class="at">fill =</span> commodity)) <span class="sc">+</span></span>
-<span id="cb20-241"><a href="#cb20-241" aria-label="221"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
-<span id="cb20-242"><a href="#cb20-242" aria-label="222"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
-<span id="cb20-243"><a href="#cb20-243" aria-label="223"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> commodity, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb20-244"><a href="#cb20-244" aria-label="224"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> commodity_colors, <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
-<span id="cb20-245"><a href="#cb20-245" aria-label="225"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">2000</span>, <span class="dv">2025</span>, <span class="dv">5</span>)) <span class="sc">+</span></span>
-<span id="cb20-246"><a href="#cb20-246" aria-label="226"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_percent</span>(<span class="at">scale =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
-<span id="cb20-247"><a href="#cb20-247" aria-label="227"></a>  <span class="fu">labs</span>(</span>
-<span id="cb20-248"><a href="#cb20-248" aria-label="228"></a>    <span class="at">title =</span> <span class="st">"Annual percentage changes in cocoa and coffee prices"</span>,</span>
-<span id="cb20-249"><a href="#cb20-249" aria-label="229"></a>    <span class="at">subtitle =</span> <span class="st">"Each panel uses the same percentage-change scale"</span>,</span>
-<span id="cb20-250"><a href="#cb20-250" aria-label="230"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
-<span id="cb20-251"><a href="#cb20-251" aria-label="231"></a>    <span class="at">y =</span> <span class="st">"Change from previous year"</span>,</span>
-<span id="cb20-252"><a href="#cb20-252" aria-label="232"></a>    <span class="at">caption =</span> <span class="st">"Source: World Bank Commodity Price Data (Pink Sheet)"</span></span>
-<span id="cb20-253"><a href="#cb20-253" aria-label="233"></a>  )</span>
-<span id="cb20-254"><a href="#cb20-254" aria-label="234"></a><span class="in">```</span></span>
+<span id="cb20-208"><a href="#cb20-208" aria-label="190"></a><span class="in">```{r}</span></span>
+<span id="cb20-209"><a href="#cb20-209" aria-label="191"></a>cmo_changes <span class="ot">&lt;-</span> cmo_long <span class="sc">%&gt;%</span></span>
+<span id="cb20-210"><a href="#cb20-210" aria-label="192"></a>  <span class="fu">group_by</span>(commodity) <span class="sc">%&gt;%</span></span>
+<span id="cb20-211"><a href="#cb20-211" aria-label="193"></a>  <span class="fu">arrange</span>(year, <span class="at">.by_group =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb20-212"><a href="#cb20-212" aria-label="194"></a>  <span class="fu">mutate</span>(<span class="at">annual_change =</span> <span class="dv">100</span> <span class="sc">*</span> (real_price <span class="sc">/</span> <span class="fu">lag</span>(real_price) <span class="sc">-</span> <span class="dv">1</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb20-213"><a href="#cb20-213" aria-label="195"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb20-214"><a href="#cb20-214" aria-label="196"></a></span>
+<span id="cb20-215"><a href="#cb20-215" aria-label="197"></a><span class="co"># Keep all ties if multiple years share the largest increase.</span></span>
+<span id="cb20-216"><a href="#cb20-216" aria-label="198"></a>largest_increases <span class="ot">&lt;-</span> cmo_changes <span class="sc">%&gt;%</span></span>
+<span id="cb20-217"><a href="#cb20-217" aria-label="199"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(annual_change)) <span class="sc">%&gt;%</span></span>
+<span id="cb20-218"><a href="#cb20-218" aria-label="200"></a>  <span class="fu">group_by</span>(commodity) <span class="sc">%&gt;%</span></span>
+<span id="cb20-219"><a href="#cb20-219" aria-label="201"></a>  <span class="fu">filter</span>(annual_change <span class="sc">==</span> <span class="fu">max</span>(annual_change)) <span class="sc">%&gt;%</span></span>
+<span id="cb20-220"><a href="#cb20-220" aria-label="202"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb20-221"><a href="#cb20-221" aria-label="203"></a>  <span class="fu">select</span>(commodity, year, annual_change)</span>
+<span id="cb20-222"><a href="#cb20-222" aria-label="204"></a></span>
+<span id="cb20-223"><a href="#cb20-223" aria-label="205"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb20-224"><a href="#cb20-224" aria-label="206"></a>  largest_increases,</span>
+<span id="cb20-225"><a href="#cb20-225" aria-label="207"></a>  <span class="at">digits =</span> <span class="dv">1</span>,</span>
+<span id="cb20-226"><a href="#cb20-226" aria-label="208"></a>  <span class="at">caption =</span> <span class="st">"Largest annual real-price increases, 2001–2025 (%)"</span></span>
+<span id="cb20-227"><a href="#cb20-227" aria-label="209"></a>)</span>
+<span id="cb20-228"><a href="#cb20-228" aria-label="210"></a><span class="in">```</span></span>
+<span id="cb20-229"><a href="#cb20-229" aria-label="211"></a></span>
+<span id="cb20-232"><a href="#cb20-232" aria-label="212"></a><span class="in">```{r}</span></span>
+<span id="cb20-233"><a href="#cb20-233" aria-label="213"></a><span class="co">#| fig-width: 9</span></span>
+<span id="cb20-234"><a href="#cb20-234" aria-label="214"></a><span class="co">#| fig-height: 6</span></span>
+<span id="cb20-235"><a href="#cb20-235" aria-label="215"></a><span class="co">#| fig-alt: "Annual percentage changes from 2001 through 2025 in three panels. Cocoa's largest rise is approximately 121 percent in 2024, Robusta's is 67 percent in 2024, and Arabica's is 49 percent in 2025."</span></span>
+<span id="cb20-236"><a href="#cb20-236" aria-label="216"></a></span>
+<span id="cb20-237"><a href="#cb20-237" aria-label="217"></a><span class="fu">ggplot</span>(cmo_changes <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(annual_change)),</span>
+<span id="cb20-238"><a href="#cb20-238" aria-label="218"></a>       <span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">y =</span> annual_change, <span class="at">fill =</span> commodity)) <span class="sc">+</span></span>
+<span id="cb20-239"><a href="#cb20-239" aria-label="219"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
+<span id="cb20-240"><a href="#cb20-240" aria-label="220"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb20-241"><a href="#cb20-241" aria-label="221"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> commodity, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb20-242"><a href="#cb20-242" aria-label="222"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> commodity_colors, <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb20-243"><a href="#cb20-243" aria-label="223"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">2000</span>, <span class="dv">2025</span>, <span class="dv">5</span>)) <span class="sc">+</span></span>
+<span id="cb20-244"><a href="#cb20-244" aria-label="224"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_percent</span>(<span class="at">scale =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb20-245"><a href="#cb20-245" aria-label="225"></a>  <span class="fu">labs</span>(</span>
+<span id="cb20-246"><a href="#cb20-246" aria-label="226"></a>    <span class="at">title =</span> <span class="st">"Annual percentage changes in cocoa and coffee prices"</span>,</span>
+<span id="cb20-247"><a href="#cb20-247" aria-label="227"></a>    <span class="at">subtitle =</span> <span class="st">"Each panel uses the same percentage-change scale"</span>,</span>
+<span id="cb20-248"><a href="#cb20-248" aria-label="228"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb20-249"><a href="#cb20-249" aria-label="229"></a>    <span class="at">y =</span> <span class="st">"Change from previous year"</span>,</span>
+<span id="cb20-250"><a href="#cb20-250" aria-label="230"></a>    <span class="at">caption =</span> <span class="st">"Source: World Bank Commodity Price Data (Pink Sheet)"</span></span>
+<span id="cb20-251"><a href="#cb20-251" aria-label="231"></a>  )</span>
+<span id="cb20-252"><a href="#cb20-252" aria-label="232"></a><span class="in">```</span></span>
+<span id="cb20-253"><a href="#cb20-253" aria-label="233"></a></span>
+<span id="cb20-254"><a href="#cb20-254" aria-label="234"></a>Cocoa has the largest single-year percentage increase among the three commodities: about 121% in 2024. Robusta also has its largest increase in 2024, at about 67%. Arabica's largest increase occurs in 2025, at about 49%. Their biggest increases therefore do not all occur in the same year.</span>
 <span id="cb20-255"><a href="#cb20-255" aria-label="235"></a></span>
-<span id="cb20-256"><a href="#cb20-256" aria-label="236"></a>Cocoa has the largest single-year percentage increase among the three commodities: about 121% in 2024. Robusta also has its largest increase in 2024, at about 67%. Arabica's largest increase occurs in 2025, at about 49%. Their biggest increases therefore do not all occur in the same year.</span>
+<span id="cb20-256"><a href="#cb20-256" aria-label="236"></a><span class="fu"># Did annual price changes move together?</span></span>
 <span id="cb20-257"><a href="#cb20-257" aria-label="237"></a></span>
-<span id="cb20-258"><a href="#cb20-258" aria-label="238"></a><span class="fu"># Did annual price changes move together?</span></span>
+<span id="cb20-258"><a href="#cb20-258" aria-label="238"></a>I compare percentage changes rather than price levels to examine whether the commodities tended to rise or fall together in the same year. This comparison uses 25 annual changes, from 2001 to 2025.</span>
 <span id="cb20-259"><a href="#cb20-259" aria-label="239"></a></span>
-<span id="cb20-260"><a href="#cb20-260" aria-label="240"></a>I compare percentage changes rather than price levels to examine whether the commodities tended to rise or fall together in the same year. This comparison uses 25 annual changes, from 2001 to 2025.</span>
-<span id="cb20-261"><a href="#cb20-261" aria-label="241"></a></span>
-<span id="cb20-264"><a href="#cb20-264" aria-label="242"></a><span class="in">```{r}</span></span>
-<span id="cb20-265"><a href="#cb20-265" aria-label="243"></a>changes_wide <span class="ot">&lt;-</span> cmo_changes <span class="sc">%&gt;%</span></span>
-<span id="cb20-266"><a href="#cb20-266" aria-label="244"></a>  <span class="fu">select</span>(year, commodity, annual_change) <span class="sc">%&gt;%</span></span>
-<span id="cb20-267"><a href="#cb20-267" aria-label="245"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> commodity, <span class="at">values_from =</span> annual_change) <span class="sc">%&gt;%</span></span>
-<span id="cb20-268"><a href="#cb20-268" aria-label="246"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Cocoa))</span>
-<span id="cb20-269"><a href="#cb20-269" aria-label="247"></a></span>
-<span id="cb20-270"><a href="#cb20-270" aria-label="248"></a>change_correlations <span class="ot">&lt;-</span> changes_wide <span class="sc">%&gt;%</span></span>
-<span id="cb20-271"><a href="#cb20-271" aria-label="249"></a>  <span class="fu">select</span>(<span class="sc">-</span>year) <span class="sc">%&gt;%</span></span>
-<span id="cb20-272"><a href="#cb20-272" aria-label="250"></a>  <span class="fu">cor</span>()</span>
-<span id="cb20-273"><a href="#cb20-273" aria-label="251"></a></span>
-<span id="cb20-274"><a href="#cb20-274" aria-label="252"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb20-275"><a href="#cb20-275" aria-label="253"></a>  change_correlations,</span>
-<span id="cb20-276"><a href="#cb20-276" aria-label="254"></a>  <span class="at">digits =</span> <span class="dv">2</span>,</span>
-<span id="cb20-277"><a href="#cb20-277" aria-label="255"></a>  <span class="at">caption =</span> <span class="st">"Correlations between annual real-price percentage changes"</span></span>
-<span id="cb20-278"><a href="#cb20-278" aria-label="256"></a>)</span>
-<span id="cb20-279"><a href="#cb20-279" aria-label="257"></a><span class="in">```</span></span>
+<span id="cb20-262"><a href="#cb20-262" aria-label="240"></a><span class="in">```{r}</span></span>
+<span id="cb20-263"><a href="#cb20-263" aria-label="241"></a>changes_wide <span class="ot">&lt;-</span> cmo_changes <span class="sc">%&gt;%</span></span>
+<span id="cb20-264"><a href="#cb20-264" aria-label="242"></a>  <span class="fu">select</span>(year, commodity, annual_change) <span class="sc">%&gt;%</span></span>
+<span id="cb20-265"><a href="#cb20-265" aria-label="243"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> commodity, <span class="at">values_from =</span> annual_change) <span class="sc">%&gt;%</span></span>
+<span id="cb20-266"><a href="#cb20-266" aria-label="244"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Cocoa))</span>
+<span id="cb20-267"><a href="#cb20-267" aria-label="245"></a></span>
+<span id="cb20-268"><a href="#cb20-268" aria-label="246"></a>change_correlations <span class="ot">&lt;-</span> changes_wide <span class="sc">%&gt;%</span></span>
+<span id="cb20-269"><a href="#cb20-269" aria-label="247"></a>  <span class="fu">select</span>(<span class="sc">-</span>year) <span class="sc">%&gt;%</span></span>
+<span id="cb20-270"><a href="#cb20-270" aria-label="248"></a>  <span class="fu">cor</span>()</span>
+<span id="cb20-271"><a href="#cb20-271" aria-label="249"></a></span>
+<span id="cb20-272"><a href="#cb20-272" aria-label="250"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb20-273"><a href="#cb20-273" aria-label="251"></a>  change_correlations,</span>
+<span id="cb20-274"><a href="#cb20-274" aria-label="252"></a>  <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb20-275"><a href="#cb20-275" aria-label="253"></a>  <span class="at">caption =</span> <span class="st">"Correlations between annual real-price percentage changes"</span></span>
+<span id="cb20-276"><a href="#cb20-276" aria-label="254"></a>)</span>
+<span id="cb20-277"><a href="#cb20-277" aria-label="255"></a><span class="in">```</span></span>
+<span id="cb20-278"><a href="#cb20-278" aria-label="256"></a></span>
+<span id="cb20-279"><a href="#cb20-279" aria-label="257"></a>The annual changes for cocoa and Arabica have a correlation of about 0.07, suggesting little linear association in the same year. Cocoa–Robusta and Arabica–Robusta each have a positive correlation of about 0.40. The three commodities therefore do not move together consistently. These correlations are descriptive and may be influenced by unusually large changes. They do not establish that one commodity causes or predicts another's price movement.</span>
 <span id="cb20-280"><a href="#cb20-280" aria-label="258"></a></span>
-<span id="cb20-281"><a href="#cb20-281" aria-label="259"></a>The annual changes for cocoa and Arabica have a correlation of about 0.07, suggesting little linear association in the same year. Cocoa–Robusta and Arabica–Robusta each have a positive correlation of about 0.40. The three commodities therefore do not move together consistently. These correlations are descriptive and may be influenced by unusually large changes. They do not establish that one commodity causes or predicts another's price movement.</span>
+<span id="cb20-281"><a href="#cb20-281" aria-label="259"></a><span class="fu"># Main findings and next steps</span></span>
 <span id="cb20-282"><a href="#cb20-282" aria-label="260"></a></span>
-<span id="cb20-283"><a href="#cb20-283" aria-label="261"></a><span class="fu"># Main findings and next steps</span></span>
-<span id="cb20-284"><a href="#cb20-284" aria-label="262"></a></span>
-<span id="cb20-285"><a href="#cb20-285" aria-label="263"></a><span class="ss">- </span>All three commodities reach their highest real annual price within 2000–2025 in 2025.</span>
-<span id="cb20-286"><a href="#cb20-286" aria-label="264"></a><span class="ss">- </span>Cocoa has the largest single-year percentage increase, approximately 121% in 2024.</span>
-<span id="cb20-287"><a href="#cb20-287" aria-label="265"></a><span class="ss">- </span>The timing differs: cocoa and Robusta have their biggest increases in 2024, while Arabica's occurs in 2025.</span>
-<span id="cb20-288"><a href="#cb20-288" aria-label="266"></a><span class="ss">- </span>The selected data contain no missing prices or duplicate years. High values are retained for investigation rather than automatically removed.</span>
+<span id="cb20-283"><a href="#cb20-283" aria-label="261"></a><span class="ss">- </span>All three commodities reach their highest real annual price within 2000–2025 in 2025.</span>
+<span id="cb20-284"><a href="#cb20-284" aria-label="262"></a><span class="ss">- </span>Cocoa has the largest single-year percentage increase, approximately 121% in 2024.</span>
+<span id="cb20-285"><a href="#cb20-285" aria-label="263"></a><span class="ss">- </span>The timing differs: cocoa and Robusta have their biggest increases in 2024, while Arabica's occurs in 2025.</span>
+<span id="cb20-286"><a href="#cb20-286" aria-label="264"></a><span class="ss">- </span>The selected data contain no missing prices or duplicate years. High values are retained for investigation rather than automatically removed.</span>
+<span id="cb20-287"><a href="#cb20-287" aria-label="265"></a></span>
+<span id="cb20-288"><a href="#cb20-288" aria-label="266"></a>These findings help identify the years the team should investigate further. Our next step is to compare cocoa prices with production data from <span class="co">[</span><span class="ot">FAOSTAT</span><span class="co">](https://www.fao.org/faostat/en/#data/QCL)</span>, especially around the 2024 increase.</span>
 <span id="cb20-289"><a href="#cb20-289" aria-label="267"></a></span>
-<span id="cb20-290"><a href="#cb20-290" aria-label="268"></a>These findings help identify the years the team should investigate further. Our next step is to compare cocoa prices with production data from <span class="co">[</span><span class="ot">FAOSTAT</span><span class="co">](https://www.fao.org/faostat/en/#data/QCL)</span>, especially around the 2024 increase.</span>
+<span id="cb20-290"><a href="#cb20-290" aria-label="268"></a><span class="fu"># Limitations</span></span>
 <span id="cb20-291"><a href="#cb20-291" aria-label="269"></a></span>
-<span id="cb20-292"><a href="#cb20-292" aria-label="270"></a><span class="fu"># Limitations</span></span>
+<span id="cb20-292"><a href="#cb20-292" aria-label="270"></a>Annual averages can hide short-term spikes and differences in the timing of events within a year. This subset has only 26 annual observations, limiting the evidence available for more complex time-series analysis. The price data alone cannot identify supply shocks or explain their causes: production, weather, inventories, demand, and other information would be needed. The two CMO CSV files also come from the same source, so the team's final project still needs its planned second data source.</span>
 <span id="cb20-293"><a href="#cb20-293" aria-label="271"></a></span>
-<span id="cb20-294"><a href="#cb20-294" aria-label="272"></a>Annual averages can hide short-term spikes and differences in the timing of events within a year. This subset has only 26 annual observations, limiting the evidence available for more complex time-series analysis. The price data alone cannot identify supply shocks or explain their causes: production, weather, inventories, demand, and other information would be needed. The two CMO CSV files also come from the same source, so the team's final project still needs its planned second data source.</span>
+<span id="cb20-294"><a href="#cb20-294" aria-label="272"></a><span class="fu"># Resources</span></span>
 <span id="cb20-295"><a href="#cb20-295" aria-label="273"></a></span>
-<span id="cb20-296"><a href="#cb20-296" aria-label="274"></a><span class="fu"># Resources</span></span>
-<span id="cb20-297"><a href="#cb20-297" aria-label="275"></a></span>
-<span id="cb20-298"><a href="#cb20-298" aria-label="276"></a><span class="ss">- </span><span class="co">[</span><span class="ot">World Bank Commodity Markets: Pink Sheet data</span><span class="co">](https://www.worldbank.org/en/research/commodity-markets)</span></span>
-<span id="cb20-299"><a href="#cb20-299" aria-label="277"></a><span class="ss">- </span><span class="co">[</span><span class="ot">dataReporter reference manual</span><span class="co">](https://cran.r-project.org/web/packages/dataReporter/refman/dataReporter.html)</span>, particularly <span class="in">`check()`</span>, <span class="in">`summarize()`</span>, and <span class="in">`visualize()`</span></span>
-<span id="cb20-300"><a href="#cb20-300" aria-label="278"></a><span class="ss">- </span>Our project proposal, including its comparison of the CSV exports with the original workbook</span>
+<span id="cb20-296"><a href="#cb20-296" aria-label="274"></a><span class="ss">- </span><span class="co">[</span><span class="ot">World Bank Commodity Markets: Pink Sheet data</span><span class="co">](https://www.worldbank.org/en/research/commodity-markets)</span></span>
+<span id="cb20-297"><a href="#cb20-297" aria-label="275"></a><span class="ss">- </span><span class="co">[</span><span class="ot">dataReporter reference manual</span><span class="co">](https://cran.r-project.org/web/packages/dataReporter/refman/dataReporter.html)</span>, particularly <span class="in">`check()`</span>, <span class="in">`summarize()`</span>, and <span class="in">`visualize()`</span></span>
+<span id="cb20-298"><a href="#cb20-298" aria-label="276"></a><span class="ss">- </span>Our project proposal, including its comparison of the CSV exports with the original workbook</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
