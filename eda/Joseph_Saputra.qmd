@@ -21,10 +21,10 @@ For these three series, prices are measured in **2010 U.S. dollars per kilogram*
 **File naming note:** Our project proposal documents that the two exported CSV filenames are reversed. `CMO-AnnualPrice.csv` matches the workbook's **Annual Prices (Real)** sheet, while `CMO-AnnualPriceReal.csv` matches **Annual Prices (Nominal)**. I therefore use `CMO-AnnualPrice.csv` for this inflation-adjusted analysis.
 
 ```{r}
-library(tidyverse)
+
 
 library(dataReporter)
-
+library(tidyverse)
 commodity_colors <- c(
   "Cocoa" = "#9A3D21",
   "Arabica coffee" = "#21618C",

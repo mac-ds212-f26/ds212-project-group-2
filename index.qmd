@@ -1,9 +1,10 @@
 ---
-title: "Report"
+title: "Sonny Side Egg"
 date: "2026-10-23"
 format:
   html:
     css: style.css
+    fig-align: left
 ---
 
 {{< video https://www.youtube.com/watch?v=H5VIqN5Jxlc&feature=youtu.be >}}
@@ -80,6 +81,7 @@ During the Angkor Empire, trade was limited to essentials and select luxuries: t
 Everything else had to be produced locally or gone without.
 Today, industrialization and globalization have transformed Cambodia, and the rest of the world, into nodes in a dense, interconnected web of global commodities.
 
+To see how global trade has expanded over time, the interactive map below compares merchandise exports across countries and decades.
 ::: chart-header
 **How Global Merchandise Exports Expanded Across Decades**
 
@@ -199,6 +201,8 @@ Because global supply chains rely on shared energy, transport, and capital, pric
 
 In our exploration of commodities relationship, we will be using the World Bank Real Commodity Price Dataset. This allows us to look at all the different countries and their exported, imported commodities, helping us visualize the interconnecedness of the world. 
 
+Before exploring the relationships between commodities, the table below provides an overview of our dataset, including its coverage, price range, and missing values.
+
 ::: chart-header
 **World Bank Real Commodity Price Dataset at a Glance**
 
@@ -274,6 +278,7 @@ tibble(
     md("*Source: World Bank Commodity Markets (Pink Sheet) real annual series.*")
   ) %>%
   tab_options(
+    table.align = "left",
     table.background.color = "transparent",
     table.font.names = c("Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"),
     table.font.size = px(13),
@@ -494,6 +499,8 @@ coffee_label_2025 <- sprintf(
 ::: chart-header
 **Two Years, Different Crop Spikes—and Falling Oil Prices**
 
+To further explore these relationships, the heatmap below compares annual price changes across cocoa, Arabica, Robusta, and crude oil.
+
 ## Read down the outlined 2024 and 2025 columns. Red indicates an increase; blue indicates a decrease. All years use the same uncapped color scale.{.chart-subtitle}
 :::
 
@@ -502,49 +509,109 @@ coffee_label_2025 <- sprintf(
 #| echo: false
 #| message: false
 #| fig-width: 13
-#| fig-height: 5
-#| fig-align: center
+#| fig-height: 5.8
+#| fig-align: left
 #| out-width: "100%"
-#| fig-alt: "Heatmap of annual nominal price changes from 2000 to 2025. Black outlines highlight 2024 and 2025. Arrows identify cocoa's 123 percent increase in 2024 and Arabica's 51 percent increase in 2025, while average crude oil fell by 3 and 14 percent respectively. All years use the same uncapped color scale."
+#| fig-alt: "Heatmap of annual nominal price changes from 2000 to 2025. Purple outlines highlight 2024 and teal outlines highlight 2025. Arrows identify cocoa's 123 percent increase in 2024 and Arabica's 51 percent increase in 2025, while average crude oil fell by 3 and 14 percent respectively. All years use the same uncapped color scale."
+
+color_2024 <- "#6A3D9A"
+color_2025 <- "#006B67"
 
 ggplot(coffee_changes, aes(x = year, y = row_position)) +
   geom_tile(
     aes(fill = annual_change),
     color = "black",
-    linewidth = 0.3) +
-  geom_tile(
-    data = dplyr::filter(coffee_changes, year >= 2024),
+    linewidth = 0.3
+  ) +
+
+  # Highlight 2024
+  annotate(
+    "rect",
+    xmin = 2023.55,
+    xmax = 2024.45,
+    ymin = 0.55,
+    ymax = 4.45,
     fill = NA,
-    color = "black",
-    linewidth = 1) +
+    color = color_2024,
+    linewidth = 1.1
+  ) +
+
+  # Highlight 2025
+  annotate(
+    "rect",
+    xmin = 2024.55,
+    xmax = 2025.45,
+    ymin = 0.55,
+    ymax = 4.45,
+    fill = NA,
+    color = color_2025,
+    linewidth = 1.1
+  ) +
+
   geom_text(
     aes(label = change_label, color = text_color),
     size = 3,
     fontface = "bold"
   ) +
+
   scale_color_identity() +
 
+  # 2024 arrow
   annotate(
-    "text",
-    x = c(2015, 2022),
-    y = 5.1,
-    label = c(coffee_label_2024, coffee_label_2025),
+    "segment",
+    x = 2019.6,
+    y = 5.05,
+    xend = 2024,
+    yend = 4.51,
+    color = color_2024,
+    linewidth = 0.8,
+    arrow = grid::arrow(
+      length = grid::unit(0.18, "cm"),
+      type = "closed"
+    )
+  ) +
+
+  # 2025 arrow
+  annotate(
+    "segment",
+    x = 2023.0,
+    y = 6.0,
+    xend = 2025,
+    yend = 4.51,
+    color = color_2025,
+    linewidth = 0.8,
+    arrow = grid::arrow(
+      length = grid::unit(0.18, "cm"),
+      type = "closed"
+    )
+  ) +
+
+  # 2024 annotation
+  annotate(
+    "label",
+    x = 2019.6,
+    y = 5.05,
+    hjust = 1,
+    label = coffee_label_2024,
+    color = color_2024,
+    fill = "white",
     size = 3.8,
     fontface = "bold",
     lineheight = 1.1
   ) +
 
+  # 2025 annotation
   annotate(
-    "segment",
-    x = c(2017, 2023.5),
-    xend = c(2024, 2025),
-    y = 4.8,
-    yend = 4.55,
-    linewidth = 0.7,
-    arrow = grid::arrow(
-      length = grid::unit(0.15, "cm"),
-      type = "closed"
-    )
+    "label",
+    x = 2023.0,
+    y = 6.0,
+    hjust = 1,
+    label = coffee_label_2025,
+    color = color_2025,
+    fill = "white",
+    size = 3.8,
+    fontface = "bold",
+    lineheight = 1.1
   ) +
 
   scale_fill_gradient2(
@@ -571,7 +638,7 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
       "Arabica",
       "Cocoa"
     ),
-    limits = c(0.5, 5.6),
+    limits = c(0.5, 6.65),
     expand = expansion(mult = 0)
   ) +
 
@@ -579,7 +646,7 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
     x = NULL,
     y = NULL,
     caption = paste(
-      "Black outlines highlight 2024–2025. Colors are not capped.",
+      "Purple outlines highlight 2024; teal outlines highlight 2025. Colors are not capped.",
       "Grey / — = unavailable; 2000 has no previous year in the selected data.",
       sep = "\n"
     )
@@ -588,15 +655,23 @@ ggplot(coffee_changes, aes(x = year, y = row_position)) +
   theme_minimal(base_size = 12) +
   theme(
     panel.grid = element_blank(),
-    plot.background = element_rect(fill = "white", color = NA),
-    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(
+      fill = "white", color = NA
+    ),
+    panel.background = element_rect(
+      fill = "white", color = NA
+    ),
     legend.position = "bottom",
     legend.key.width = grid::unit(1.3, "cm"),
-    axis.text.y = element_text(face = "bold", color = "#1c1c1c"),
-    axis.text.x = element_text(color = "#666666"),
+    axis.text.y = element_text(
+      face = "bold", color = "#1c1c1c"
+    ),
+    axis.text.x = element_text(
+      color = "#666666"
+    ),
     plot.caption.position = "plot",
     plot.caption = element_text(
-      hjust = 0.5,
+      hjust = 0,
       color = "#666666",
       size = 9
     )
@@ -614,6 +689,8 @@ The largest crop increases occurred at different times, but both years show the 
 :::
 
 We use **analysis of variance (ANOVA)** to compare the four commodities’ average annual percentage changes across 2001–2025, accounting for differences between years. This provides long-term context rather than testing the 2024–2025 spikes themselves.
+
+The first table summarizes the average annual percentage change for each commodity over the selected period.
 
 ```{r}
 #| label: coffee-oil-anova
@@ -657,6 +734,7 @@ style_coffee_table <- function(table) {
     cols_align(align = "right", columns = -1) %>%
     opt_row_striping() %>%
     tab_options(
+      table.align = "left",
       table.background.color = "transparent",
       table.font.names = c(
         "Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"
@@ -692,13 +770,14 @@ coffee_commodity_means %>%
   ) %>%
   style_coffee_table() %>%
   tab_options(
-    table.width = px(550),
-    table.align = "center"
+    table.align = "left",
+    table.width = px(550)
   )
 ```
 
 Across the full period, average annual increases ranged from approximately **7.2% for average crude oil to 12.0% for cocoa**. These averages summarize years of both increases and decreases, so the sharp recent contrasts are less visible.
 
+The following ANOVA table examines whether these average annual changes differ across commodities.
 ```{r}
 #| label: coffee-oil-anova-breakdown
 #| echo: false
@@ -755,7 +834,7 @@ coffee_anova_table %>%
   style_coffee_table() %>%
   tab_options(
     table.width = px(800),
-    table.align = "center"
+    table.align = "left"
   )
 ```
 
@@ -815,7 +894,7 @@ ggplot(rice_hist_df, aes(x = year, y = rice_thai_5_percent)) +
 
 [Projected rice price ($/mt) and 95% confidence band from the joint crude oil, urea, and rice VAR model.]{.chart-subtitle}
 :::
-
+Using these historical patterns, we now explore projected rice prices over the next ten years.
 ```{r}
 #| label: fig-rice-10yr-forecast
 #| echo: false
@@ -906,7 +985,7 @@ ggplot(plot_fcst_df, aes(x = year, y = fcst)) +
 
 [Impulse response showing how a crude oil price shock shifts rice prices ($/mt) over 10 years.]{.chart-subtitle}
 :::
-
+The following plot illustrates how rice prices respond to a crude oil price shock over time.
 ```{r}
 #| label: fig-oil-rice-irf-concise
 #| echo: false
@@ -1113,6 +1192,7 @@ tibble(
     md("*Source: World Bank CMO (Real USD); two-way ANOVA on annual percentage changes across all commodities.*")
   ) %>%
   tab_options(
+    table.align = "left",
     table.background.color = "transparent",
     table.font.names = c("Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"),
     table.font.size = px(13),
@@ -1134,6 +1214,7 @@ tibble(
 
 [Annual percentage price changes for every tracked commodity (faint lines) alongside the global market median and interquartile range (25th–75th percentiles).]{.chart-subtitle}
 :::
+To complement the ANOVA results, the following visualization shows how commodity prices have fluctuated across different years.
 
 ```{r}
 #| label: fig-all-commodities-comovement
